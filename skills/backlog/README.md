@@ -8,7 +8,8 @@ Skills that keep the queue usable and stage acceptance honest.
   tracker and keep it in one place per machine, outside the code branches and in
   step across machines, with the background synchronization that keeps it so;
   propose a role-aware settings profile, clean the queue and prove setup; adopt
-  existing document layouts, install templates and document gates; fully recheck
+  existing document layouts, install templates and document gates, and set up
+  code-owner review on GitHub or Gitea when requested; fully recheck
   on every invocation without repeating settled questions. Rerunning it after 0.48.0 adds ids to your current vision and charter without changing their text and proposes the new switches.
 - [ask-shady2k](./ask-shady2k/SKILL.md): read-only orientation: picture, progress,
   ways forward with a time measured and its basis, and the recommended next
