@@ -46,7 +46,7 @@ Anything left half-done is a trap the next agent cannot see.
   keeps agent results waiting to be merged or accepted, files findings, and
   returns unfinished tasks to the queue with a comment on where each stands.
   That comment is the handoff for work in an issue; point at it, do not repeat
-  it. If `close-out` could not finish because the gate or tracker would not
+  it. If `close-out` could not finish because the tracker or a required product check would not
   run, the document says which tasks were left taken and why. What you tell the
   user this session filed is the ledger of the protocol's [**End with the next
   step**](references/speaking.md).

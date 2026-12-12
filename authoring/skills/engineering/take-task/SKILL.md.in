@@ -23,8 +23,7 @@ Take the feature, stage, task or bug the user named; otherwise propose a ready
 feature of the current milestone by name. Find or file the tracked work before
 any implementation. Read its requirements, spec, charter and code. Work already
 `submitted` resumes at integration and an `implemented` stage at acceptance,
-never from scratch. Before an item is offered to a worker, read the main line's
-history for a commit naming it, by the protocol's **Remaining work is counted
+never from scratch. Before an item is offered to a worker, read the main line and its linked landing, by the protocol's **Remaining work is counted
 from what landed**: a commit there means its work is landed and the item is
 merely unclosed, so it is closed rather than taken a second time — through
 `close-out` where it has a stage, and by the protocol's **A leaf with no stage
@@ -115,7 +114,7 @@ Before the owner leaves, prepare the run so it needs nobody:
   reached for the plan first;
 - **the project's target architecture is recorded**, by
   [`references/design.md`](references/design.md)'s **The strategy is the
-  target, and the views are the present**: where the purpose command says none
+  target, and the views are the present**: where no target architecture is recorded
   is recorded and does not say the owner confirmed there are none, draft the
   principles from the project's decision records, its vision and the code and
   put them to the owner as one list, each with its consequence in practice, as
@@ -204,11 +203,8 @@ Before the owner leaves, prepare the run so it needs nobody:
 - **when the owner expects to be away, and for how long**, by the protocol's
   **The owner's time is the scarce one**;
 - **what the checks will demand at the end**, by the protocol's **What a gate
-  will demand is known before the work starts**: run the integration's gate
-  against the work as it stands, the document side included; what it asks for
-  that the project has never had is work with a cost among them, and an
-  approval it needs is taken here, by **Autonomy**, put as one sentence of
-  what will be true afterwards that is not true now;
+  will demand is known before the work starts**. Read the project's required
+  product checks, the environment they need, and any approvals they rely on;
 - **quarantine and patch publishing, when the run needs them**, by
   [**An unrelated flaky check goes into quarantine with a repair task**](references/checks.md)
   and [**A reviewed fix can go straight to a patch release**](references/running.md);
@@ -285,7 +281,7 @@ adapter's export (`--backlog`) and prints each record to post, under the item
 it goes on, in the format of [`time-format.mjs`](time-format.mjs); post it
 through the integration's comment operation exactly as printed. The minutes are
 measured from the transcripts beside the script ([`ledger.mjs`](ledger.mjs)),
-never written by hand. Where the project agreed to Jev, give the script the gate config
+never written by hand. Where the project agreed to Jev, give the script the project config
 (`--config`): a session whose working copy is gone and whose transcript never
 names the item its record is on is then put to Jev, and placed only on a sure
 yes, by the protocol's [**Its answer is taken only where it is
@@ -330,10 +326,7 @@ end:
 
 The records ride with the task's own landing: they are posted as comments on
 the items the work lands with, and never as a commit of their own. Where the
-store is off the branches there is nothing of a record for a branch to carry,
-and where a project keeps the store in its branches the commit check refuses a
-commit that carries only records, by the protocol's **How the work went is kept
-on the item**.
+store is off the branches there is nothing of a record for a branch to carry.
 
 Before `finish`, `gaps` names every span of the run that ended with no receipt:
 it prints the receipts it can recover from this machine and names those whose
@@ -348,12 +341,9 @@ that shows when it was handed over (`--basis`).
 are never shown to the owner as such. If one cannot be written, the run goes on
 and its report says so.
 
-Before dispatching implementation, run the integration's feature document check
-against the actual baseline; the first product implementation also needs the
-product check. Keep existing paths, and limit legacy baselines to the affected
-capabilities. Refresh a stale requirement only after reconciling its meaning.
-
-Read execution settings from the gate config and commands from the integration.
+Before dispatching implementation, review the intended behaviour against
+the affected baseline. Clarify stale requirements before relying on them.
+Read execution settings from project config and commands from the integration.
 The feature has one coordinator, which owns every stage's integration and
 acceptance and may also implement. It works in the branches this project's way
 of landing gives the work — the feature's one branch, or each stage's own — and
@@ -380,9 +370,8 @@ Give each worker its task and criterion, the relevant spec, the glossary's
 entries for the parts it touches, dependencies, base revision, owned scope,
 local check commands, the TDD setting, the commands for its claim and its
 receipt (this script's path and the adapter's export), and where its report
-goes and what it holds. Every brief carries the output of the purpose command
-for its task, given the project's config, so the vision items it serves, the
-project's target architecture whole — every principle with its consequence, by
+goes and what it holds. Each brief names the vision items its task serves and
+includes the target architecture with each principle and its consequence, by
 [design.md](references/design.md)'s **The strategy is the target, and the
 views are the present** - whom it serves and where it is seen travel with the
 work, by **A started session answers to the one that started it**; record in
@@ -424,10 +413,6 @@ a change, a failing suite, a long log), never a single call. Add **Its answer
 is taken only where it is sure** and **Nothing hard to reverse rests on Jev's
 word alone**. Where Jev is unavailable, the worker reads for itself and does not
 report it.
-
-The commit check binds this (`code-before-understanding`): a hand-written brief
-is no substitute for an admitted record, because the record's own fields are
-what the gate reads at the commit.
 
 Workers commit by the protocol's **An agent commits only what it wrote**. A
 coordinator that dispatches a worker
@@ -612,9 +597,7 @@ Record the stage's base and final revisions, included tasks, criteria, test and
 mutation results, and evidence from the reviews of its landings by **One review,
 then approval with comments**. For
 non-code work, use the project's equivalent evidence and say which checks do
-not apply. Get the evidence at the integration's level and run the acceptance
-document check. At the protected level, "passed" written by an agent is not a
-receipt; at the records level, say that records are trusted. The next stage
+not apply. Read results from the project’s check runs where available. The next stage
 builds on an accepted one; the owner is not asked between stages. Accepting a
 stage does not close it: the stage and its tasks stay open and accepted, and
 dependants in the next stage are claimed through the integration's claim
@@ -631,11 +614,7 @@ The run's record says which practice it began under, and its practice's section
 of [landing.md](references/landing.md) says what lands and when.
 
 Use **CI supplies the pre-merge checks** for the submitted revision.
-Run the present-documents check against the merge base, by the
-protocol's **What describes the present is kept true**: fix every path this
-branch left dead in the documents, read each document it names to read against
-the code, and file the older drift it lists through `to-backlog` as one debt
-item, unless one is already open. Then bring the landing to review, by this
+Review the current documentation affected by the behaviour change. Then bring the landing to review, by this
 project's way of landing, by the protocol's **How this project lands is
 recorded, and no skill assumes one way**, through the project's authorized
 workflow, starting its CI
@@ -686,5 +665,4 @@ project deploys or publishes — the run ends by naming `ship-release` as the
 next stage, the life cycle's transition. Use **A reviewed fix can go straight
 to a patch release** to determine whether it can begin. A run that stops or
 hands over settles its worker sessions by **A started session answers to the
-one that started it**. Commit links and a clean
-backlog are required but never replace checking the behaviour.
+one that started it**.

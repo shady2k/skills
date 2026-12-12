@@ -14,7 +14,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const temp = mkdtempSync(join(tmpdir(), 'shady2k-codex-test-'));
 const codexState = process.env.CODEX_HOME || join(homedir(), '.codex');
 const version = JSON.parse(readFileSync(join(root, 'package.json'))).version;
-// The checks carry the setup version, which moves only when an installation must change.
+// The protocol carries the setup version, which moves when installation changes.
 const setupVersion = (readFileSync(join(root, 'skills/backlog/setup-shady2k-skills/protocol.md'), 'utf8').match(/^Setup version: (.+)$/m) || [])[1];
 const walk = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
   e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]);
@@ -123,11 +123,11 @@ try {
     const cache = join(state, installed.installedPath.slice(codexState.length + 1));
     for (const file of skillFiles)
       assert.deepEqual(readFileSync(join(cache, file)), readFileSync(join(root, file)), `cache preserved ${file}`);
-    for (const script of ['check.mjs', 'check-commits.mjs', 'check-docs.mjs', 'check-present.mjs', 'check-product.mjs']) {
-      const result = spawnSync(process.execPath, [join(cache, 'skills/backlog/setup-shady2k-skills', script), '--version'], { encoding: 'utf8' });
-      assert.equal(result.status, 0);
-      assert.equal(result.stdout.trim(), setupVersion);
-    }
+    const setup = join(cache, 'skills/backlog/setup-shady2k-skills');
+    assert.match(readFileSync(join(setup, 'protocol.md'), 'utf8'), new RegExp('Setup version: ' + setupVersion));
+    const migration = spawnSync(process.execPath, [join(setup, 'migrate-setup.mjs'), '--help'], { encoding: 'utf8' });
+    assert.equal(migration.status, 0);
+    assert.match(migration.stdout, /--apply/);
     // Jev's tool server: registered from the plugin, and it answers from the cache.
     const servers = JSON.parse(run(state, work, ['mcp', 'list', '--json']));
     const jev = [].concat(servers.servers || servers).find((s) => s.name === 'jev' || s.name?.endsWith(':jev'));

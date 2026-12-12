@@ -1,4 +1,7 @@
-/docs/milestones/        @shady2k
-/.githooks/backlog-gate/ @shady2k
+/scripts/check-*.mjs     @shady2k
+/authoring/policy-ownership.json @shady2k
+/test/fixtures/workflow-policy-cases.json @shady2k
+/CODEOWNERS              @shady2k
+/docs/CODEOWNERS         @shady2k
 /.github/CODEOWNERS      @shady2k
 /.github/workflows/      @shady2k

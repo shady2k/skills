@@ -571,3 +571,11 @@ product loses. Move the date, or take named items out of scope: these two
 are the levers, and quality is not one of them. A third — a check relaxed
 to make the date — is presented as the loss of rigour it is, by [**Never
 show the kitchen**](speaking.md), and only the owner approves it.
+
+**The second adaptation stops for diagnosis.** Reject approval for a second
+pull request that again works around the same symptom in the same component
+without correcting the cause. In the current task, link both pull requests
+and start a root-cause investigation. An independent pull request does not
+count toward the sequence or reset it. Resume after verifying the root-cause
+fix or after the owner gives an explicit temporary exception with an
+accountable person and expiry.

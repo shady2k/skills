@@ -16,6 +16,13 @@ step by the life cycle's **Tailoring is the rule**; a change that makes one
 of them runs it however small it looks, because the shape is what the next
 ten changes build on.
 
+**Stop at the first change to the agreed boundary.** Before changing an
+agreed public contract, the owner of state, the route through policy or the
+extent of a fork, stop at the first proposed departure. Show what callers or
+operators rely on before and what they would get afterwards, and ask the owner
+to approve the verifiable revision. Record that approval with the work.
+If the approved boundary changes again, return with the new before and after.
+
 **Drivers before options.** The design is driven by three things, gathered
 before any option is drawn: the functional requirements the change serves;
 quality attribute scenarios — a stimulus, the condition it arrives under,

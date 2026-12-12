@@ -4,20 +4,15 @@ Skills that keep the queue usable and stage acceptance honest.
 
 ## Started on the user's request
 
-- [setup-shady2k-skills](./setup-shady2k-skills/SKILL.md): choose/verify the
-  tracker and keep it in one place per machine, outside the code branches and in
-  step across machines, with the background synchronization that keeps it so;
-  propose a role-aware settings profile, clean the queue and prove setup; adopt
-  existing document layouts, install templates and document gates, and set up
-  code-owner review on GitHub or Gitea when requested; fully recheck
-  on every invocation without repeating settled questions. Rerunning it after 0.48.0 adds ids to your current vision and charter without changing their text and proposes the new switches.
+- [setup-shady2k-skills](./setup-shady2k-skills/SKILL.md): reconcile the tracker,
+  settings and executable checks. Upgrade removes recognized legacy wiring.
 - [ask-shady2k](./ask-shady2k/SKILL.md): read-only orientation: picture, progress,
   ways forward with a time measured and its basis, and the recommended next
   action; or a report for the team's sync over a period. When you agree to the
   action it recommends, it says back in its own words the goal and the way and
   starts on your confirmation of that sentence.
   Its routes include patch releases for eligible fixes.
-- [to-milestone](./to-milestone/SKILL.md): agree independent outcomes and budget. Each outcome names the vision journeys and principles it serves, and the charter's acceptance carries another model's judgement of what it serves and breaks, each entry an id the vision declares and a passage quoted from the charter.
+- [to-milestone](./to-milestone/SKILL.md): agree independent outcomes and scope. Each outcome names the vision journeys and principles it serves, and the charter's acceptance carries another model's judgement of what it serves and breaks, each entry an id the vision declares and a passage quoted from the charter.
 
 ## Started when the work calls for it
 

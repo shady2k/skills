@@ -14,7 +14,7 @@ live in `docs/practices/`, one file per practice, plus one line in the agent
 doc.
 
 This project's **backlog integration** should have been provided to you: how
-its gate is run, how its tracker is driven, where its vision and charters
+its checks run, how its tracker is driven, where its vision and charters
 live. The project's agent doc points at it; follow the pointer before you
 write anything. If there is none, tell the user to run
 `/setup-shady2k-skills`, and leave the backlog as it is until then. Read
@@ -156,9 +156,7 @@ leaves in one message.
 
 The accepted items land in one change under tracked work: practice files
 and agent doc lines together, the filed cause removals and checks beside
-them in the same push. Run the gate before publishing, by the protocol's
-[**The gate is clean**](protocol.md), and fix its errors before anything
-leaves this machine.
+them in the same push. Verify the project’s applicable executable checks before publishing.
 
 Report by [**Summarize; never assign reading**](references/speaking.md):
 what was kept, retired with its reasons, and newly written, and what to do

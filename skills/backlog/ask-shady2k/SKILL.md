@@ -23,7 +23,7 @@ recommended, not a narrower or larger version of it read into the agreement,
 and the reading of the project that action needs starts at once under it.
 
 Change no files, tracker items, holds, branches or config, and
-commit nothing. Reading the tracker and running the gate's report are reads.
+commit nothing. Read the tracker without writing to it.
 Run a project check only if it is documented as side-effect-free; otherwise
 report it as not run. Anything that needs a write is named as the skill that
 would do it.
@@ -79,12 +79,8 @@ closes — never as work still to do, and never beside a recommendation to start
 it.
 
 **Where the project has a backlog integration** (its agent doc points to it):
-read [`protocol.md`](protocol.md) and do its compatibility check. Run the gate
-from this checkout, or, where this repository is a product's code repository,
-from the product repository, which holds the queue. If it fails, name the real
-cause: an installation not yet
-landed (check other worktrees), a missing runtime, a tracker outage or broken
-wiring. Collect the gate's report, config, charter, outcomes, holds, submitted
+read [`protocol.md`](protocol.md) and do its compatibility check. Read the
+project config, charter, outcomes, holds, submitted
 and implemented tasks, stage acceptance records, the newest `Handoff` comment
 on each feature in flight, and the tasks that can start now, using the
 integration's stage- and checkout-aware operation, and the open `Handoff` items
@@ -159,9 +155,7 @@ with the evidence for each.
   for them are said in one line, as work moving outside a run, and the run that
   work should be under is the recommendation.
 - **Health and risk:** failing, missing or unrun checks; specs or docs out of
-  step with the code, seen through the present-documents check where the
-  integration names it (run over the main line, with it as its own base, every
-  dead path it lists is older drift); handoff notes committed to the repository, which read as
+  step with the code; handoff notes committed to the repository, which read as
   current instructions long after they stopped being true (the protocol's
   **What describes the present is kept true**); deferred findings piling up;
   setup out of date. Say what each risks for the product.
@@ -208,7 +202,6 @@ the list.
 | no current slice but live work exists | `groom-backlog` to agree and clean the slice (setup does this on first install) |
 | no milestone, or no charter | `/to-milestone` |
 | work marked as taken but abandoned | return it to the queue, keeping implemented results |
-| new gate errors | their concrete fixes; `groom-backlog` for a broad cleanup |
 | product changes are landing — recent commits, open branches — with no run open for them | the run that work should be under: `/take-task` for it, started on the owner's word, so what is landing is reviewed and accepted by a run instead of by whoever dispatched it; say in one line that it moves with no run open |
 | results await merging or acceptance | resume that stage with `/take-task`; do not redo its tasks |
 | accepted work awaits closure | `close-out` with the acceptance record |
@@ -218,9 +211,8 @@ the list.
 | all current outcomes accepted | `/to-milestone` |
 | new product without direction or first charter | `/to-milestone`, drafted from known decisions |
 | an open decision holds the ground the rest of the milestone stands on | that decision, worked, while the owner is here: `brainstorming`, or `to-spec` where its answer is a contract |
-| a change is not ready by the document check | the concrete gap: missing contract, stale base or open decision; `to-spec` |
 | a live outcome's next stage is due: a decision the design owns, or a breaking down | `to-design` where the change changes the system's shape, by the protocol's [design.md](references/design.md); requirements where the behaviour is not yet written: `to-spec`; breaking down: `to-stages`, which starts only on a recorded design where the shape changes and sends the work back to `to-design` without one; no design for a small bug or a trivial change, with the tailoring's reason; `/take-task` picks the route inside a feature |
-| a planned feature is ready | `/take-task` to run the whole feature to its landing, by this project's way of landing - the protocol's **How this project lands is recorded, and no skill assumes one way** - once its direction and then its plan are agreed and recorded on it, which the gate reads — a feature without that record is planned with the owner before anything runs; if its run fits how long the project lets a branch live; otherwise split it first; mention what can run in parallel |
+| a planned feature is ready | `/take-task` to run the whole feature to its landing, by this project's way of landing - the protocol's **How this project lands is recorded, and no skill assumes one way** - once its direction and then its plan are agreed and recorded on it — a feature without that record is planned with the owner before anything runs; if its run fits how long the project lets a branch live; otherwise split it first; mention what can run in parallel |
 | a feature is not yet planned enough to run alone | plan it with the owner (`brainstorming`, `to-spec`, `to-stages`), ending in `/take-task`'s preflight |
 | everything left is blocked or held | the result or owner that would unblock it; do not widen the milestone or invent work |
 
@@ -356,7 +348,7 @@ tracker is not this skill's.
   asked once and recorded — prove the installation; rerun after updates. A product's
   code repository keeps no tracker of its own: the product repository's holds
   its tasks.
-- `to-milestone`: agree outcomes, scope and budget.
+- `to-milestone`: agree outcomes and scope.
 - `refine-practices`: a retrospective over the work since the last one — the
   classes of error that came back and the practices to add or retire, put to
   the owner by the protocol's **How an open question is put**.

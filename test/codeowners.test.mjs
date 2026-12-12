@@ -33,14 +33,15 @@ test('CODEOWNERS templates cover nested paths, deleted and moved files, and thei
     mkdirSync(dirname(join(root, path)), { recursive: true });
     writeFileSync(join(root, path), path);
   };
-  const deleted = 'docs/milestones/old.md';
-  const movedFrom = 'docs/milestones/archive/moved.md';
-  const movedTo = 'docs/moved.md';
+  const deleted = 'invariants/old.mjs';
+  const movedFrom = 'invariants/archive/moved.mjs';
+  const movedTo = 'docs/moved.mjs';
   git(['init', '-q', '--template=']);
   for (const path of [deleted, movedFrom]) write(path);
   git(['add', '.']);
   git(['-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.test', 'commit', '-qm', 'base']);
   rmSync(join(root, deleted));
+  mkdirSync(dirname(join(root, movedTo)), { recursive: true });
   renameSync(join(root, movedFrom), join(root, movedTo));
   git(['add', '-A']);
   const newTree = git(['write-tree']).trim();
@@ -49,9 +50,9 @@ test('CODEOWNERS templates cover nested paths, deleted and moved files, and thei
     .split('\0').filter(Boolean);
   assert.deepEqual(changed.sort(), [deleted, movedFrom, movedTo].sort());
 
-  const protectedOnBoth = [deleted, movedFrom, 'docs/milestones/release.md',
-    '.githooks/backlog-gate/config.json', '.githooks/backlog-gate/lib/check.mjs'];
-  const ordinary = [movedTo, 'src/index.js', 'other/docs/milestones/draft.md',
+  const protectedOnBoth = [deleted, movedFrom, 'invariants/product/release.mjs',
+    'fork-allowlist', 'checks/fixtures/bad-example.json'];
+  const ordinary = [movedTo, 'src/index.js', 'docs/milestones/draft.md', 'docs/decisions/001-example.md', 'INVARIANTS.md', 'other/invariants/moved.mjs',
     'docs/milestones-old/draft.md', 'xgithooks/backlog-gate/config.json'];
 
   // The GitHub template uses the root-anchor and directory subset of gitignore.
@@ -68,7 +69,7 @@ test('CODEOWNERS templates cover nested paths, deleted and moved files, and thei
     ? new RegExp(`^${pattern.slice(4)}$`, 's')
     : new RegExp(`^${pattern}$`));
   const giteaProtected = [...protectedOnBoth, 'CODEOWNERS', 'docs/CODEOWNERS',
-    '.gitea/CODEOWNERS', '.gitea/workflows/subdir/check.yml', 'docs/milestones/two\nlines.md'];
+    '.gitea/CODEOWNERS', '.gitea/workflows/subdir/check.yml', 'invariants/two\nlines.mjs'];
   const giteaPaths = [...giteaProtected, ...ordinary, 'xgitea/CODEOWNERS',
     '.gitea/CODEOWNERS.bak', '.gitea/workflows-old/check.yml', '.github/CODEOWNERS'];
   assert.deepEqual(giteaPaths.filter(path => giteaPatterns.some(pattern => pattern.test(path))),

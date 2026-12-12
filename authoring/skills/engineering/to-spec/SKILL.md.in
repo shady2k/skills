@@ -31,8 +31,7 @@ accepting.
 - **Short delta**, for small, understood work: current and intended behaviour,
   relevant constraints, the frame as one line — what it is for and what
   matters most — acceptance scenarios and what is out. A constraint the spec
-  states is a requirement with a check; the document gate refuses an
-  uncovered one (`uncovered-requirement`). It may live in
+  states is a requirement with a check. It may live in
   the task body, linked to the feature's spec. A small feature still records
   its own behaviour.
 - **Bug:** keep the correct requirement and add a regression scenario. Change
@@ -164,8 +163,7 @@ will be observed, so acceptance can read it later; where none was agreed,
 nothing is invented.
 ```
 
-`## DONE WHEN` stays last and belongs to the feature: the gate looks for it and
-`/close-out` checks it.
+Keep the feature’s DONE WHEN for acceptance through `/close-out`.
 
 ## 5. Publish and prove
 
@@ -174,11 +172,7 @@ feature issue's body, keeping what the issue already says that is still true.
 A decision that is hard to reverse, surprising without context and the result
 of a real trade-off also gets its own record through `model-domain`.
 
-Run the backlog gate and the integration's feature document check; a new
-product also needs the product check for its vision and first charter, and
-where the product keeps its own documents, the product-documents check, which
-refuses a spec serving an id that does not exist. The document gate refuses the
-change record without it (`missing-observation`, `missing-mockup`). An
+Review the behaviour, baseline and observable acceptance scenarios. An
 incomplete draft may be kept as a draft but is never presented as ready to
 implement. Seek only the approvals that are required, bound to this proposal;
 never fake an approval flag. Ask for approval with the protocol's summary, not

@@ -49,9 +49,9 @@ updates by version, so a change pushed under the old number reaches nobody.
 Bump with `npm run bump -- <plugin-version> [--setup <setup-version>]`, never by
 hand or a text replacement: it fails when a number would not rise, which a
 silent replacement does not (0.21.0 to 0.22.5 all shipped as 0.20.2 that way).
-The **setup version** (the authoring protocol template's `Setup version` line and all five
-checks' `RULES_VERSION`, then `npm run protocol` and `npm run setup-lock`) goes
-up only when projects must redo their installation: changed check rules, a new
+The **setup version** (the authoring protocol template's `Setup version` line,
+updated using `npm run bump` before `npm run protocol` and `npm run setup-lock`) goes
+up only when projects must redo their installation: changed installation wiring, a new
 config setting, a new adapter duty or proof. Every setup version bump makes
 every project stop and rerun setup, so a change to wording, reasoning or
 dialogue never bumps it. `npm test` fails when a file setup installs changed
@@ -191,17 +191,13 @@ one tracker, so those are the words most likely to leak, and they are listed in
 npm test
 ```
 
-It runs two things. The gate's self-test: every rule's fixture fires exactly
-the checks it declares (and, where it lists them, exactly those violations),
-clean backlogs fire nothing, the three strengths give their verdicts, and the
-command line exits 2 on every kind of misuse. Then `test/repo.mjs`, over every
-skill: no file contains a listed word, the plugin manifest lists exactly the
-skills that exist, each is user-invoked in both harnesses or in neither, and
-every copy of the protocol is word for word its source.
+It checks the plugin, its executables and setup migration. No skill may
+contain a listed origin word. The manifest lists the actual skills,
+invocation metadata agrees across the harnesses, and all generated
+protocol copies match their source.
 
-Add a rule, add its fixture in the same commit, **and break the rule once to
-see the fixture catch it**: a fixture that passes whether or not its rule works
-is how a gate certifies instead of checking.
+An executable rule carries a passing fixture and a counterexample. Break
+the rule once and verify the fixture detects the change.
 
 ## A skill depends on what it was given, not on a file
 
@@ -210,7 +206,7 @@ Three kinds of knowledge, three owners:
 - **The protocol** is the set's. Its Markdown authoring source is
   `authoring/skills/backlog/setup-shady2k-skills/`; the build renders it into
   `skills/backlog/setup-shady2k-skills/`: `protocol.md` is the core (setup
-  version, compatibility, levels, lanes, the horizon, what a clean gate is),
+  version, compatibility, levels, lanes and the horizon),
   and `references/` holds the rest by topic (speaking to the owner, deciding,
   running alone, checks, building, what is kept and where). A skill links what it uses, and every linked file,
   with whatever it links in turn, is copied **into the skill's own folder**,
@@ -221,14 +217,14 @@ Three kinds of knowledge, three owners:
   skill's own (its step, its timing, its trigger). A skill that must work
   without setup links the references it needs and never `protocol.md`, which
   carries the compatibility check.
-- **The backlog integration** (the gate's command and files, how the tracker
+- **The backlog integration** (the check commands, how the tracker
   is driven, where the vision and charters are) is the project's. The installer
   writes it as a section of the project's own tracker doc, from the seed
   `integration.md`, and points the project's agent doc at it. How a tracker is
   driven is said once, by whoever owns that tracker's doc or skill; the section
   adds only what the protocol needs on top.
-- **Values that change** (the current milestone, the budget, the vocabulary)
-  are the gate config's and are copied nowhere.
+- **Values that change** (the current milestone and vocabulary)
+  live in project config.
 
 A skill that **writes to the tracker** depends on the integration hard: the
 backlog skills, `to-spec`, `take-task`. Each opens with the same sentence: the
@@ -240,12 +236,11 @@ step that uses it, and carries neither the sentence nor the core protocol. The r
 (`brainstorming`, `to-research`, `model-domain`) work in an empty directory.
 Research and discussion can be read-only without setup; retained repository
 changes and commits still require a task. Setup provides a verified bootstrap
-context to `groom-backlog` before installing the gate; this is the explicit
+context to `groom-backlog` before the integration is installed; this is the explicit
 exception to its usual integration prerequisite.
 
-**Whether the set is installed is asked of the gate**, which either runs in
-this checkout or does not; a file's presence proved nothing the one time it was
-relied on.
+Compare compatibility against the setup version recorded in the landed
+backlog integration. Delivery checks use executable product policy and tests.
 
 ## The router lies when it is stale
 

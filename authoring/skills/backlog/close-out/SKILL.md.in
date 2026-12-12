@@ -57,8 +57,7 @@ baseline; keep untouched requirements and other accepted changes. Update
 affected architecture or decision links where needed. Do not record the rest of
 an unfinished feature as accepted behaviour. Research, setup and documentation
 work leaves requirements unchanged: check its actual scope and checks instead of
-inventing a spec. Run the close document gate on the final candidate with
-verified receipts bound to its revision. Rerun checks whose inputs changed. A
+inventing a spec. Rerun checks whose inputs changed. A
 fix that changes no behaviour keeps the requirement and records regression
 evidence; a cancelled proposal never changes it.
 
@@ -78,7 +77,7 @@ never closes only because its children did. Independent stages and features do
 not wait for this one.
 
 If the criterion fails, fix the existing work or file the missing task. A
-defect against the agreed stage is not new scope or a budgeted finding; use
+defect against the agreed stage is not new scope or a finding; use
 `to-backlog` only for genuinely new work.
 
 ## 3. File discoveries and return unfinished work
@@ -102,7 +101,7 @@ without writing its own. Then `gaps` names every other span that ended with no
 receipt: post those it recovers from this machine, and tell the owner, in one
 line each, the ones whose transcripts are on another machine, whose time stays
 unknown until written there. One whose transcript no machine has is closed
-with `receipt --unknown`, the reason in its note. Where the project agreed to Jev, give the script the gate config
+with `receipt --unknown`, the reason in its note. Where the project agreed to Jev, give the script the project config
 (`--config`): a session whose working copy is gone and whose transcript never
 names the item its record is on is then put to Jev, and placed only on a sure
 yes, by the protocol's [**Its answer is taken only where it is
@@ -144,11 +143,8 @@ present is kept true**.
 
 ## 5. Publish and prove
 
-Before publishing, run the backlog gate, the applicable document gates, and the
-commit-link check for any commits. Fix new errors without weakening the
-configured strength, by the protocol's [**A gate that refuses is not routed
-around**](references/checks.md). Publish only through the project's authorized
-workflow.
+Before publishing, verify the product checks that apply to the final
+revision. Publish through the project’s authorized workflow.
 
 The records, the lessons and the closing commit land as the protocol's
 [**Sessions and landing**](references/running.md) says. The records a task
@@ -168,7 +164,7 @@ owner**](references/speaking.md): what was accepted and on which revision, what
 now works, what remains pending or unproven (for a feature left open, first
 what users or the owner still cannot rely on, before any stage or task), what was filed or returned, as the
 ledger of [**End with the next step**](references/speaking.md), and the
-milestone's outcomes and finding budget. Each key result the work moved is said
+milestone's outcomes. Each key result the work moved is said
 with the number, not the status, by the protocol's [**A report carries the
 number and the date, not a
 status**](references/okr.md): the value read where the measurement lives, the

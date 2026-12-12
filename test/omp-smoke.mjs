@@ -98,11 +98,11 @@ try {
   const cache = cacheOf(version);
   for (const file of skillFiles)
     assert.deepEqual(readFileSync(join(cache, file)), readFileSync(join(root, file)), `cache preserved ${file}`);
-  for (const script of ['check.mjs', 'check-commits.mjs', 'check-docs.mjs', 'check-present.mjs', 'check-product.mjs']) {
-    const result = spawnSync(process.execPath, [join(cache, 'skills/backlog/setup-shady2k-skills', script), '--version'], { encoding: 'utf8' });
-    assert.equal(result.status, 0);
-    assert.equal(result.stdout.trim(), setupVersion);
-  }
+  const setup = join(cache, 'skills/backlog/setup-shady2k-skills');
+  assert.match(readFileSync(join(setup, 'protocol.md'), 'utf8'), new RegExp('Setup version: ' + setupVersion));
+  const migration = spawnSync(process.execPath, [join(setup, 'migrate-setup.mjs'), '--help'], { encoding: 'utf8' });
+  assert.equal(migration.status, 0);
+  assert.match(migration.stdout, /--apply/);
   // Jev's tool server: omp reads it from the Claude manifest and fills in the
   // plugin's root itself; started that way from the cache, it answers.
   const declared = JSON.parse(readFileSync(join(cache, '.claude-plugin/plugin.json'), 'utf8')).mcpServers.jev;

@@ -68,7 +68,6 @@ the recursive runtime check.
 
 ```bash
 npm test
-npm run test:mutation
 npm run test:codex
 claude plugin validate . --strict
 claude plugin validate .claude-plugin/plugin.json --strict

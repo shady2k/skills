@@ -441,8 +441,7 @@ function pace(v, opts) {
 
 // A task set's digest, and the forecast record that stands beside a date: the
 // measured pace over exactly the tasks covering the outcomes the date serves.
-// The backlog gate computes the same digest from the same definition and refuses
-// a record whose set has changed since, so the two must agree to the byte.
+// The digest identifies the task set used in the reported forecast.
 const setDigest = (ids) => createHash('sha256').update([...ids].sort().join('\n')).digest('hex');
 
 function forecastRecord(v, opts) {
@@ -1515,9 +1514,8 @@ runs.mjs time [--since <date>] [--until <date>] [--item <id>] [--no-transcripts]
 runs.mjs stalled | pace [--tasks N] | report | list
 runs.mjs forecast --scope <issue> --stated "<the date or duration it stands beside>" --set <task ids, comma separated>
   the forecast record a date promised in a document stands beside: the measured pace over exactly the
-  tasks covering the outcomes that date serves, and that set's digest. The backlog gate refuses a date
-  with no record, a record for another date, and a record whose task set has changed since
-Where the project agreed to Jev, --config <gate config> lets it place a session whose working copy is gone and whose
+  tasks covering the outcomes that date serves, and that set's digest
+Where the project agreed to Jev, --config <project config> lets it place a session whose working copy is gone and whose
 transcript never names the item: only a sure yes counts, and the ones it is unsure of are named on stderr.
 The current session is found by itself where the harness names it (Claude Code, Codex, pi); else --harness
 claude-code|codex|pi|omp|prime-agent --session <id>.
@@ -1659,9 +1657,7 @@ async function selftest() {
       && !('judged' in r) && !('acceptedAsIs' in r) && !('corrections' in r) && !('avoidableQuestions' in r));
     expect('pace: too little history says so', !JSON.parse(cli('pace', '--json')).enough);
     // A forecast record: the pace over the exact task set a date serves, and the
-    // digest that says which set it was computed over. The backlog gate computes
-    // the same digest from the same definition and refuses a record whose set has
-    // changed, so this is the one thing the two must agree on to the byte.
+    // digest that says which set it was computed over.
     const rec = JSON.parse(cli('forecast', '--scope', 'F', '--stated', '2026-12-01', '--set', 'B, A', '--json'));
     expect('forecast: the record names the set it was computed over, sorted, and that set\'s digest',
       rec.scope === 'F' && rec.stated === '2026-12-01' && rec.tasks.join(',') === 'A,B'

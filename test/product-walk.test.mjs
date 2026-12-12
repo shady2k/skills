@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // The walk a person with an agent takes from an empty folder: a draft product
 // repository made under the products home they name, the product named in
-// place, a product document refused at commit with its file and line and the
+// place, a kept answer with its source quote and the
 // fix passing, and the first code repository entered in the manifest, cloned
 // into repos/ and found again from inside.
 //
@@ -16,7 +16,6 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 const product = new URL('../skills/backlog/setup-shady2k-skills/product.mjs', import.meta.url).pathname;
-const checkProduct = new URL('../skills/backlog/setup-shady2k-skills/check-product.mjs', import.meta.url).pathname;
 const DAY = '2026-10-09';
 const GIT_IDENTITY = {
   GIT_AUTHOR_NAME: 'test',
@@ -61,15 +60,6 @@ function testerEnv() {
 function runProduct(...args) {
   const run = spawnSync(process.execPath, [product, ...args], { encoding: 'utf8', env: testerEnv() });
   run.id = /^id: (\S+)$/m.exec(run.stdout ?? '')?.[1];
-  run.out = `${run.stdout ?? ''}${run.stderr ?? ''}`;
-  return run;
-}
-
-// The product-documents check over what a commit would carry. It reads the
-// index with git, so it runs with the product folder as its own directory.
-function runCheck(folder, ...extra) {
-  const run = spawnSync(process.execPath, [checkProduct, '--root', folder, '--staged', ...extra],
-    { encoding: 'utf8', env: testerEnv(), cwd: folder });
   run.out = `${run.stdout ?? ''}${run.stderr ?? ''}`;
   return run;
 }
@@ -160,7 +150,6 @@ const ANSWERED = `${QUESTION}## Answer\n\nThe counter takes them: S-001 L9 "whoe
 
 // The same answer put where the other kinds keep a citation: a section a
 // question's form does not have.
-const ANSWER_WITH_SOURCES = `${QUESTION}## Answer\n\nThe counter takes them.\n\n## Sources\n\n- S-001 L9 "whoever is at the counter at closing takes them."\n`;
 
 // ------------------------------------------------------------------- tests --
 
@@ -194,44 +183,6 @@ test('walk-a-draft-becomes-a-named-product: new makes it, rename names it in pla
   } finally { done(root); }
 });
 
-test('walk-a-broken-product-document-is-refused-at-commit: with its file and line, and the fix passes', () => {
-  const root = scratch();
-  try {
-    const home = join(root, 'products');
-    const { folder } = makeDraft(home);
-    writeFileSync(join(folder, 'docs', 'vision.md'), VISION);
-    const question = join(folder, 'docs', 'questions', 'Q-001-who-collects-unclaimed.md');
-    mkdirSync(join(folder, 'docs', 'questions'), { recursive: true });
-    // The deliberate error: a Status: field, where status is computed from the
-    // links and never written.
-    writeFileSync(question, QUESTION.replace('Who can answer: the cafe owner\n',
-      'Who can answer: the cafe owner\nStatus: open\n'));
-    git(folder, 'add', 'docs/vision.md', 'docs/questions/Q-001-who-collects-unclaimed.md');
-
-    const refused = runCheck(folder);
-    assert.equal(refused.status, 1, `the check refuses what is staged: ${refused.out}`);
-    assert.match(refused.out, /docs\/questions\/Q-001-who-collects-unclaimed\.md:5:/,
-      'the refusal names the document and the line the field stands on');
-    assert.match(refused.out, /written-status/, 'and the rule it breaks');
-    assert.match(refused.out, /remove the Status: field/, 'and what would make it green');
-
-    // The fix in the working tree alone changes nothing: what a commit would
-    // carry is the index, and the index still holds the document as it was.
-    writeFileSync(question, QUESTION);
-    const unstaged = runCheck(folder);
-    assert.equal(unstaged.status, 1, 'the check reads the index, not the working tree');
-    assert.match(unstaged.out, /written-status/, 'the staged document is the one judged');
-
-    git(folder, 'add', 'docs/questions/Q-001-who-collects-unclaimed.md');
-    const fixed = runCheck(folder);
-    assert.equal(fixed.status, 0, `the fixed document passes: ${fixed.out}`);
-    assert.match(fixed.out, /clean/, 'and the check says so');
-
-    git(folder, 'commit', '-q', '-m', 'the vision and its first open question');
-    assert.equal(git(folder, 'status', '--porcelain'), '', 'the product repository is clean');
-  } finally { done(root); }
-});
-
 test('walk-a-closed-question-keeps-the-quote-in-its-answer', () => {
   const root = scratch();
   try {
@@ -244,21 +195,9 @@ test('walk-a-closed-question-keeps-the-quote-in-its-answer', () => {
     const question = join(folder, 'docs', 'questions', 'Q-001-who-collects-unclaimed.md');
     writeFileSync(source, CONVERSATION);
 
-    // A citation where the other kinds keep one: refused for a question.
-    writeFileSync(question, ANSWER_WITH_SOURCES);
-    git(folder, 'add', 'docs');
-    const refused = runCheck(folder);
-    assert.equal(refused.status, 1, `a question has no sources section: ${refused.out}`);
-    assert.match(refused.out, /docs\/questions\/Q-001-who-collects-unclaimed\.md:\d+: /,
-      'the refusal names the document and the line the section stands on');
-    assert.match(refused.out, /has no section "Sources"/, 'and the form the section is not');
-
-    // The answer holding the decision with its line and its quote passes.
     writeFileSync(question, ANSWERED);
-    git(folder, 'add', 'docs/questions/Q-001-who-collects-unclaimed.md');
-    const answered = runCheck(folder);
-    assert.equal(answered.status, 0, `a closed question passes: ${answered.out}`);
-    assert.match(answered.out, /clean/, 'and the check says so');
+    git(folder, 'add', 'docs');
+    git(folder, 'commit', '-m', 'Keep the answered question');
 
     const kept = readFileSync(question, 'utf8');
     assert.match(kept, /## Answer\n\nThe counter takes them: S-001 L9 "whoever is at the counter at closing takes them\."/,

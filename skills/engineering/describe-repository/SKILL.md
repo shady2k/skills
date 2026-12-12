@@ -143,14 +143,7 @@ page. The ids let a later reader lay the record on the model's pages.
 
 - Every page you wrote stands under `$PRODUCT/docs/`, so the wiki serves it;
   save each file and it appears live.
-- Run the product's document check (the set's `check-product`, installed in
-  the product repository as its commit gate) on what you wrote; fix every
-  refusal it names, file and line.
-- Report, one fact per line: the repository, the model and its check's
-  verdict (or the model standing unchecked, where no engine is installed),
-  the pages written with their paths, the capabilities and decisions with
-  their ids, and anything stale or contradictory the review report lists.
-  Leave committing to the person.
+- Review the derived documents against the repository evidence.
 
 ## If the repository holds no buildable shape
 

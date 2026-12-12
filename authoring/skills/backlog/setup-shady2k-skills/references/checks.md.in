@@ -67,72 +67,28 @@ encodes**. Use **CI supplies the pre-merge checks** to land the change without
 waiting for the repair. A failure that is caused by the change or still
 unexplained follows **A red check is this run's work**.
 
-**A gate that refuses is not routed around.** A check stands for work, and it is
-satisfied only by doing that work: any move that changes the measurement instead
-defeats it, which is Goodhart's law. A refusal names what this run still owes,
-and that debt is this run's work like any red check. Read what it asks for
-before naming any way forward: an option nobody has costed is not an option, and
-the one named first is the one taken. The hook is not skipped, the check is not
-switched off, its exemptions are not widened, what it counts is not relabelled,
-deferred or narrowed until the number fits, and no record is written only to
-satisfy it; the command that would skip it is never put in front of the person.
-No argument that the verdict does not count — where the check runs, how much
-newer it is than the work — is a reason, and a check nobody else enforces is
-held to harder, not more lightly, and a skip is usually permanent, because what
-a check never judged it does not judge later. Say what is missing and what it
-costs in the person's words, and take the cheapest way that does the work; where
-that cost would change what they decide, it is their decision, put as the work
-to be done. A check's own remedy text does not outrank this rule: where it names
-a way around, that text is a defect to report, and the work is still done. Where
-the check demands what the work does not owe, the check is the defect, and
-fixing it is the work, said with its cost. If the person orders a skip anyway,
-say in one line what ships unproven, and file it as a finding.
+**A gate that refuses is not routed around.** Reproduce the failure on the
+candidate and distinguish a product defect from a defect in the check. Fix
+the product when it violates the requirement. Keep required checks and their
+coverage in effect. Treat remediation that weakens the check as a defect.
 
-**A check changes only with the requirement it encodes.** A check is the
-change's judge, so it is off limits to the change it judges: a test, an
-assertion, an expected value, a skip mark, a suppression of a type or lint
-error and a gate's threshold may be edited only where the requirement they
-encode changed, and the change says which requirement, in the task, the
-spec's change record or the commit. Every other edit that makes a check
-easier to pass is a finding, whatever it is called: an assertion deleted or
-loosened, an expected value fitted to what the code now returns, a test
-skipped, a warning, a type error or a lint rule silenced, an exemption
-widened, a threshold lowered. A green reached through a weaker check is not a
-green, and the run says so and files it rather than reporting the work done.
-Where the check itself is the defect — it demands what the work does not owe,
-by **A gate that refuses is not routed around** — fixing the check is the
-work, and the change says which requirement made it wrong.
+**A check changes only with the requirement it encodes.** Name the
+requirement that changed or the check defect that misrepresented it. Prove
+that a valid product case passes and a real violation still fails. A verdict
+obtained by lowering the expected behaviour does not establish acceptance.
 
-**The gate is the project's code, and an agent wrote it.** The gate a run
-meets — the project's hooks, the wrapper around the set's checkers, that
-wrapper's policy and its configuration — was written into the project by setup,
-by an agent, from the set's contract. It is not an outside authority a run can
-only satisfy or fail: a defect in it is a defect in the project's code, and is
-diagnosed and fixed like any other. When an honest record is refused with
-nothing left to do — every check passed, the record says what is true, and no
-order of the work would pass — the run is not blocked. It diagnoses the gate as
-it would any failing code, finds the rule that demands what the work does not
-owe, and fixes it.
+**The gate is the project's code, and an agent wrote it.** Diagnose a faulty
+check in the project's executable policy, tests or CI. Prepare the repair as
+a separate change, with the valid case it wrongly refused and a violation it
+must still catch. For protected checks follow **Executable barriers and
+their trusted policy** and obtain the owner's approval for the affected
+paths and revisions before landing the repair. Rerun the blocked candidate
+after that repair is on its trusted base.
 
-That fix is a change of its own, never folded into the change the gate judges,
-by **A check changes only with the requirement it encodes**. It names the wrong
-demand and lands with two cases: the honest record it refused now passes, and a
-record that really does miss what is owed is still refused. The blocked work is
-pushed again after it, and reaches its end with the gate as it now stands.
-
-Where the wrapper is protected from the author, that protection is the owner's,
-and the fix is brought to them as the ready decision [running.md](running.md)'s
-**Autonomy** sends — the problem, what waits on it, the options and the
-recommendation — not taken by the run. Where the wrong demand comes from the
-set's own contract rather than from the project's copy of it, fixing that copy
-unblocks the work, and reporting it to the set is offered to the owner.
-
-**What a gate will demand is known before the work starts.** Shift left: the
-checks the work must pass, and what each will ask of it — a record, a document,
-an approval only the owner can give — are read when the work is prepared (at
-setup's adoption, at a run's preflight), and what they need is planned or
-asked for then. A demand first met at the push is met with no slack left, which
-is where a way around starts to look reasonable.
+**What a gate will demand is known before the work starts.** Read the project's
+required local and CI product checks and their environments during setup or
+preflight. Plan the evidence they need and raise any approval needed to
+change a protected check before implementation.
 
 **Failures explain themselves.** Time spent collecting diagnostics or rerunning
 CI is a defect of the product and its checks. A failing test states what it
@@ -236,6 +192,11 @@ follows a reference, the comparison itself is the evidence, by
 [deciding.md](deciding.md)'s **A claim reaches only as far as its
 evidence**.
 
+For a new user path, UI, CLI or agent workflow, an independent reviewer runs
+the built product with a representative real input and observes the outcome.
+An LLM evaluation may follow once the deterministic check of that path
+passes.
+
 **CI is not where failures are diagnosed.** A CI failure is a clue: read its
 log once, then reproduce it here, instrumented, recreating what CI has that
 this machine lacks (load, timing, parallelism, environment). A fix is pushed
@@ -289,3 +250,32 @@ neither green nor red, and nothing counts it as passed. Its cause is read from
 the run itself (its annotations) and from the account's limits before
 anything outside is blamed, and it is not started again until that cause is
 gone.
+
+**Executable barriers and their trusted policy.** Put a narrow set of
+deterministic product and architecture rules in the project's existing CI.
+Choose tools suited to the project. Successful checks are quiet. Each rule
+has a passing fixture and a counterexample that fails with the violation
+and the remedy. Freeze protected behavioural tests under `invariants/`.
+For a thin fork, check the entire accumulated delta from the pinned upstream
+revision against the trusted `fork-allowlist`, including deletions and both
+paths of every rename.
+
+Require an independent status whose producer and job definition are pinned
+by the host. Read rules, fixtures, tests and allowlists from the exact trusted
+target SHA. Run them on the candidate merge with the current target branch,
+in isolation without secrets or write credentials. Bind the verdict to the
+tested merge candidate and base. Use a merge queue or require a rerun whenever
+the base or candidate moves. Protect executable policy and CI paths with the
+project’s code-owner rules.
+
+Use the same rules early through the environment's existing pre-edit or
+local check mechanism where supported. Required CI still runs independently.
+Prove a valid candidate, a violation, and attempts to weaken the rule, test
+and CI definition on the candidate. Include a target movement and, for a
+fork, renamed and deleted paths. If the host cannot bind the status to a
+trusted producer and definition, report that protection as unavailable.
+
+A change to the barriers needs explicit owner approval for the affected
+paths and SHAs. Run the old checks and record the narrowly authorized
+exception if needed, then prove the proposed rules on both fixtures before
+they become trusted. A normal PR cannot supply its own exception.

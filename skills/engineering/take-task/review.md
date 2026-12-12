@@ -68,9 +68,12 @@ Cover both sides, with parallel reviewers where useful:
   ownership and interfaces, unjustified coupling or duplication, needless
   complexity, and changes that make the next likely change harder. A style
   preference is not a blocker; two matching lines do not demand an abstraction.
-- **Documents that describe the present:** whether the agent doc, the glossary,
-  the current specs and the architecture are still true of the final revision.
-  A statement this change made false is a finding that blocks acceptance.
+- Apply [**Stop at the first change to the agreed boundary**](references/design.md)
+  to any departure found in review. Verify the approval against the candidate
+  revision.
+- Use [**A test fails when its behaviour breaks**](references/building.md)
+  and [**Reached, not just built**](references/checks.md) to verify red evidence
+  and independent acceptance where required.
 
 Each actionable finding names its consequence, severity, location and evidence,
 and its evidence is a concrete case: this input or situation gives this wrong
@@ -86,3 +89,6 @@ what goes wrong, the fix, and what happens if it is left.
 Return the verdict under [running.md](references/running.md)'s **One review,
 then approval with comments**. Hand the findings and their verification
 evidence to the run lead.
+
+Apply [**The second adaptation stops for diagnosis**](references/running.md)
+before approving a repeated workaround.

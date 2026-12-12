@@ -60,8 +60,7 @@ whatever the artifact language, so a reader can parse every project the same
 way. Templates are in `templates/product/`.
 
 **Templates are overridable per product.** The set ships a default
-template per kind (in the set, at `templates/product/`, beside the
-product-documents check; a practice record's is `templates/practice.md`);
+template per kind (in the set, at `templates/product/`, and a practice record’s at `templates/practice.md`);
 a project that installed them holds its copies under `.shady2k/templates/`
 at its root, at the same relative names; a product may hold its own
 template for the kind at the same relative name under its own `templates/`
@@ -81,8 +80,7 @@ same); a product's own template that does not name the prefix is refused,
 with the file and the line, and nothing is fallen back from; its selftest
 exercises the order all three ways and the refused override. A writing
 skill applies the same order by reading the product's template first, and
-never restate the form's rules — a product's own wording, and nothing in
-a template, changes what `check-product.mjs` verifies.
+uses its wording consistently.
 
 **Status is computed, never written.** Whether a question is open, a
 hypothesis tested or a requirement built follows from the links and the
@@ -271,28 +269,3 @@ repository as a remote without pushing (`remote`) and clones the repositories
 the manifest declares, never replacing a checkout already there
 (`bootstrap`). Skills create, rename, add a remote to and bootstrap a product
 repository only through it.
-
-## The check
-
-`check-product.mjs` reads the product documents of a repository (its working
-tree, its staged files or a revision) and refuses one out of form, naming the
-file, the line and what is wrong. A repository with no product document passes
-it untouched. It is a commit gate wherever the set is installed, and a product
-wiki runs the same check on a change it accepts.
-
-**It resolves an id only where the set's own documents name one.** A document
-the set writes — a product document, a practice record, a spec, a change
-record — names ids in its fields and its text, and every id it names resolves:
-a capability requirement that serves `FR-012` is refused when no `FR-012`
-exists. A document is one the set writes by its form, not by its folder: it
-opens with its identity line, or with the `Capability:` field a spec carries or
-the `Change:` field a change record does, or it stands where its kind collects
-according to the product's registry (`docs/kinds.yaml`), the vision included.
-Prose the set does not write — a decision record, an exploration, a roadmap, a
-charter, a guide — is not searched for ids: a word there that merely looks like
-one (`S-100`, `R-134`, `H-264`) is a word. In that prose a reference is written
-as a Markdown link whose target is the document's own file, a path from the file
-that holds it: `[the shape](../system/capabilities/<name>.md)`. A link to a file
-that is not there is refused, wherever it stands. A token that is not a
-reference anywhere stands in a code span, `` `H-264` ``, which the check never
-reads.

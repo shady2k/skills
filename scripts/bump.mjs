@@ -78,15 +78,5 @@ if (setupNext) {
     process.exit(1);
   }
   writeFileSync(protocol, text.replace(`Setup version: ${current}`, `Setup version: ${setupNext}`));
-  for (const f of ['check.mjs', 'check-commits.mjs', 'check-docs.mjs', 'check-present.mjs', 'check-product.mjs']) {
-    const path = join(SETUP, f);
-    const code = readFileSync(path, 'utf8');
-    const bumped = code.replace(`RULES_VERSION = '${current}'`, `RULES_VERSION = '${setupNext}'`);
-    if (bumped === code) {
-      console.error(`${f}: RULES_VERSION is not ${current}`);
-      process.exit(1);
-    }
-    writeFileSync(path, bumped);
-  }
 }
 console.log(`plugin ${next}${setupNext ? `, setup ${setupNext}` : ''}; now run npm run protocol${setupNext ? ' and npm run setup-lock' : ''}`);

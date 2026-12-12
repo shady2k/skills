@@ -13,11 +13,11 @@ the protocol's [life cycle](references/lifecycle.md). This file holds the
 step, its timing and its trigger only.
 
 This project's **backlog integration** should have been provided to you: how
-its gate is run, how its tracker is driven, where its vision and charters
+its checks run, how its tracker is driven, where its vision and charters
 live. The project's agent doc points at it; follow the pointer before you
 write anything. If there is none, tell the user to run
 `/setup-shady2k-skills`, and leave the backlog as it is until then. The
-protocol (levels, lanes, the horizon, what a clean gate is) is
+protocol (levels, lanes, and the horizon) is
 [`protocol.md`](protocol.md), beside this file.
 
 Everything the owner reads follows the protocol's [**Speaking to the
@@ -104,7 +104,7 @@ cannot judge for itself.
 
 ## 5. Hand the design to the stages
 
-The feature says where its design is, in one line the gate reads beside the
+The feature says where its design is, in one line the team reads beside the
 direction it was agreed with: `Design: <the decision record>`, or `Design:
 tailored past — <the reason design was not owed>`, from the reading this step
 started with by the life cycle's **Tailoring is the rule**. Write it before the
