@@ -43,19 +43,13 @@
  * `git rev-parse --git-common-dir` - so every linked worktree of this machine
  * reaches the one store, not a store of its own.
  *
- * The record hooks this installs are composed onto the checkout's hooks, never
- * written into a folder inside the repository: with `core.hooksPath` pointing
- * into the tree, the line would carry this machine's absolute paths into every
- * machine's checkout, so connect refuses and prints the line to add by hand.
- * The hooks it installs are post-commit, post-merge and post-checkout; the
- * post-checkout one relinks a checkout whose pointer a pre-move branch replaced
- * with a real folder.
+ * Connect sets up access to the shared tracker store. Run record or relink
+ * explicitly where the project needs it. Git hooks are outside this setup.
  *
  * Exit statuses, each with a message naming what is missing or who must fix it:
  *   0  ok
  *   1  a refusal the caller can fix: usage, no recipe, a pointer absent, a
- *      checkout that is not a repository, a hooks folder inside the repository, a
- *      failed recipe command, a malformed export, two different recordings of one
+ *      checkout that is not a repository, a failed recipe command, a malformed export, two different recordings of one
  *      revision. A recording that already exists is not one of these: it is the
  *      state the step exists to reach, and the command says so and exits 0.
  *   2  the runtime is missing: git, or a command the recipe needs
@@ -64,7 +58,7 @@
  *      store here is this machine's only, and the command says so
  *   5  the remote refused this ref: a hosting policy or a clone without write
  *      rights, never counted with 4. A clone that cannot publish is a legitimate
- *      clone: it keeps its hooks and its reads, connect says so in one sentence
+ *      clone: it keeps its pointer and its reads, connect says so in one sentence
  *      and exits 0, and every later command keeps the local work and makes no
  *      promise that a later attempt publishes it
  *
@@ -105,9 +99,7 @@
  *
  * No git command here sees the project's hooks, and the project's hooks never
  * see a tracker commit: every git call runs with core.hooksPath set to an empty
- * directory. The record hooks installed in code checkouts are composed onto
- * whatever hook is already there, and they only record a revision that is cut
- * or landed (post-commit, post-merge) — never a checkout.
+ * directory. Existing store recordings retain their original meaning.
  */
 import { execFile } from 'node:child_process';
 import { createHash, randomUUID } from 'node:crypto';
@@ -2795,17 +2787,14 @@ async function recordRun({ revision, checkout, fromTree, resolvedRevision }) {
  * refuses the revision and says "no recording for <rev>: the store never
  * recorded that revision" - which names the wrong cause (#57). So a record run
  * started by a hook that still cannot take the lock keeps a marker per revision
- * in the machine's own state (never in the tree): the push that reads the
- * missing recording names the timeout, and a later successful record of that
+ * in the machine's own state. A read of the missing recording names the timeout, and a later successful record of that
  * revision removes the marker.
  *
  * The marker also keeps the store commit whose tree holds the state that
  * revision had when the hook gave up. Retrying the record later would otherwise
  * record the tracker AS IT IS THEN under the old revision, and a recording is
- * the one history that revision will ever have (the gate reads it with --at, and
- * the baseline under block-new compares against it): a write made after the
- * commit would become that revision's permanent history and could make a new
- * violation look like old debt. So the redo records exactly that commit, and a
+ * the history of that revision. A later write would represent a different
+ * state, so it cannot be used to reconstruct the older recording. So the redo records exactly that commit, and a
  * marker written before this field existed - a state that was never captured -
  * refuses a redo instead of inventing one.
  */
