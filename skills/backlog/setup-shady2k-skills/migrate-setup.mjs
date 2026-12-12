@@ -15,6 +15,7 @@ Example: node migrate-setup.mjs --root . --config .shady2k/config.json`;
 const retiredKeys = [
   'findingBudget', 'agreementExempt', 'exemptTasks', 'timeRecordsExempt',
   'lostTrackerSnapshots', 'presentAreas', 'presentIgnores', 'presentChurnCommits',
+  'strength', 'staleDays', 'holdDays', 'bulkCluster', 'codePaths',
 ];
 
 const retiredNames = String.raw`(?:check-(?:commits|docs|present|product|adr-identifiers)\.mjs|commit-links(?:\.mjs)?|docs-gate(?:\.mjs)?|ci-backlog(?:\.sh)?|tracker-gate(?:\.sh)?)`;
@@ -22,11 +23,12 @@ const backlogDirectory = String.raw`(?:\.githooks/backlog-gate|scripts/backlog)`
 const installedDirectory = String.raw`(?:\.shady2k(?:/checks)?|${backlogDirectory})`;
 const legacyRunner = String.raw`(?:\./)?(?:${installedDirectory}/${retiredNames}|${backlogDirectory}/check\.mjs|\.shady2k/checks/check\.mjs)`;
 const runnerPattern = new RegExp(String.raw`^(?:(?:node|bash|sh)[ \t]+)?(?:"${legacyRunner}"|${legacyRunner})(?:[ \t]+(?:[\w./:@=+-]+|"\$[1-9]"|'[\w./:@= +\-]+'))*[ \t]*$`);
-const legacyReference = new RegExp(String.raw`${legacyRunner}|${retiredNames}|${backlogDirectory}|Tracker-Snapshot|tracker-sync\.mjs|(?:tracker\.mjs|tracker-home\.sh|\.shady2k/push\.mjs)`);
+const legacyReference = new RegExp(String.raw`${legacyRunner}|${retiredNames}|${backlogDirectory}|\.shady2k(?:/checks)?/gate\.sh|Tracker-Snapshot|tracker-sync\.mjs|(?:tracker\.mjs|tracker-home\.sh|\.shady2k/push\.mjs)`);
 const syncMarker = /^# shady2k tracker-sync (?:record: this line records the revision this hook just cut or landed|relink: this line puts a checkout back on the store when a branch left a folder there)$/;
 const syncArgument = String.raw`(?:'[^'\r\n]*'|[\w./:@=+-]+)`;
 const syncCommand = new RegExp(String.raw`^node ${syncArgument} (?:record (?:--hook )?--revision "\$\(git rev-parse HEAD\)" )?(?:relink )?--checkout "\$\(git rev-parse --show-toplevel\)" --state ${syncArgument} --recipe ${syncArgument} (?:>/dev/null 2>&1 )?\|\| true$`);
 
+const sharedCheckOwnership = /^\/?\.shady2k\/checks(?:\/|\/\*\*)?$/;
 const oldOwnership = new Set([
   '/docs/**', 'docs/**', '/docs/', 'docs/', '/docs/milestones/', 'docs/milestones/',
   '/docs/decisions/', 'docs/decisions/', '/INVARIANTS.md', 'INVARIANTS.md',
@@ -206,6 +208,8 @@ function migrate(root, config, apply) {
   }
 
   const hooks = new Set([resolve(root, git(root, 'rev-parse', '--git-path', 'hooks')), join(gitDir, 'hooks')]);
+  const projectHooks = join(root, '.githooks');
+  if (fileInfo(projectHooks)?.isDirectory()) hooks.add(projectHooks);
   for (const dir of hooks) {
     for (const name of ['pre-commit', 'pre-merge-commit', 'commit-msg', 'pre-push', 'post-commit', 'post-merge', 'post-checkout']) {
       plan(join(dir, name), stripHook);
@@ -215,7 +219,7 @@ function migrate(root, config, apply) {
   for (const ownership of ['CODEOWNERS', 'docs/CODEOWNERS', '.github/CODEOWNERS', '.gitea/CODEOWNERS']) {
     plan(join(root, ownership), (text, warn) => text.replace(/^[^\S\n]*([^\s#]+)[^\n]*(?:\n|$)/gm, (line, pattern) => {
       if (oldOwnership.has(pattern)) return '';
-      if (legacyReference.test(pattern) || /^(?:\(\?s\))?\/?(?:docs\/|INVARIANTS[.])/.test(pattern) && pattern !== 'docs/CODEOWNERS' && pattern !== '/docs/CODEOWNERS') {
+      if (legacyReference.test(pattern) || sharedCheckOwnership.test(pattern) || /^(?:\(\?s\))?\/?(?:docs\/|INVARIANTS[.])/.test(pattern) && pattern !== 'docs/CODEOWNERS' && pattern !== '/docs/CODEOWNERS') {
         warn(`ownership pattern ${pattern}`);
       }
       return line;

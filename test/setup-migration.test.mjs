@@ -46,6 +46,35 @@ test('migration on a fresh Git project creates no delivery wiring', t => {
   assert.equal(git('status', '--short'), '');
 });
 
+test('migration removes a tracked pre-push hook before the clone is connected', t => {
+  const { root, git, setup, write, read } = repository(t);
+  const legacy = '.githooks/backlog-gate/check.mjs';
+  const hook = '.githooks/pre-push';
+  const kept = '#!/bin/sh\nset -e\nnode checks/static.mjs\n';
+  write(legacy, "console.error('Legacy pre-push blocked this push'); process.exitCode = 1;\n");
+  write('checks/static.mjs', 'process.exitCode = 0;\n');
+  write(hook, `#!/bin/sh\nset -e\nnode ${legacy}\nnode checks/static.mjs\n`, 0o755);
+  git('add', '.');
+  git('commit', '-qm', 'Track the old hook');
+  const remote = mkdtempSync(join(tmpdir(), 'setup-tracked-hook-remote-'));
+  t.after(() => rmSync(remote, { recursive: true, force: true }));
+  git('init', '--bare', '-q', '--template=', remote);
+  git('config', 'core.hooksPath', '.githooks');
+  const blocked = spawnSync('git', ['push', remote, 'HEAD:refs/heads/main'], { cwd: root, encoding: 'utf8' });
+  assert.equal(blocked.status, 1);
+  assert.match(blocked.stderr, /Legacy pre-push blocked this push/);
+  git('config', '--unset', 'core.hooksPath');
+
+  assert.equal(git('rev-parse', '--git-path', 'hooks'), '.git/hooks');
+  const result = setup('--apply');
+  assert.match(result.stdout, /Updated \.githooks\/pre-push/);
+  assert.equal(result.stderr, '');
+  assert.equal(read(hook), kept);
+  assert.equal(setup('--apply').stdout, '');
+  git('config', 'core.hooksPath', '.githooks');
+  git('push', remote, 'HEAD:refs/heads/main');
+});
+
 test('migration frees commits and pushes and keeps executable checks, tracker data and history', t => {
   const { root, git, setup, write, read } = repository(t);
   const config = '.shady2k/config.json';
@@ -55,7 +84,7 @@ test('migration frees commits and pushes and keeps executable checks, tracker da
   const hook = '#!/bin/sh\nset -e\nnode checks/static.mjs\n';
   const workflow = 'name: CI\non:\n  pull_request:\njobs:\n  product:\n    runs-on: ubuntu-latest\n    steps:\n      - run: node checks/static.mjs\n';
   const legacyJob = '  ci-backlog:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - run: node .shady2k/checks/check.mjs\n';
-  write(config, '{"findingBudget":3,"currentMilestone":"alpha","local":{"findingBudget":9}}\n');
+  write(config, '{"findingBudget":3,"strength":"block-new","staleDays":14,"holdDays":2,"bulkCluster":25,"codePaths":["src/"],"currentMilestone":"alpha","local":{"findingBudget":9}}\n');
   write('.github/CODEOWNERS', '/docs/** @owner\n/INVARIANTS.md @owner\n/.githooks/backlog-gate/ @owner\n' + owners);
   write('.github/workflows/ci.yml', workflow + legacyJob);
   write('.github/workflows/documents.yml', [
@@ -138,6 +167,25 @@ test('migration names ambiguous hooks, symlinks and dependent or shared CI jobs 
   assert.match(result.stderr, /workflow job docs-gate/);
   assert.equal(read('hooks/pre-commit'), shell);
   assert.equal(read('.github/workflows/ci.yml'), ci);
+});
+
+test('migration reports legacy wrapper references and shared ownership without editing them', t => {
+  const { setup, write, read } = repository(t);
+  const first = '#!/bin/sh\n.shady2k/gate.sh\n';
+  const second = '#!/bin/sh\nbash .shady2k/checks/gate.sh\n';
+  const ownership = '/.shady2k/checks/ @owner\n';
+  write('.githooks/pre-commit', first, 0o755);
+  write('.githooks/pre-push', second, 0o755);
+  write('CODEOWNERS', ownership);
+
+  const result = setup('--apply');
+  assert.equal(result.stdout, '');
+  assert.match(result.stderr, /\.githooks\/pre-commit: ambiguous hook content/);
+  assert.match(result.stderr, /\.githooks\/pre-push: ambiguous hook content/);
+  assert.match(result.stderr, /CODEOWNERS: ownership pattern \/\.shady2k\/checks\//);
+  assert.equal(read('.githooks/pre-commit'), first);
+  assert.equal(read('.githooks/pre-push'), second);
+  assert.equal(read('CODEOWNERS'), ownership);
 });
 
 test('a base-pinned product check still refuses bad behaviour after a candidate replaces its checks', t => {

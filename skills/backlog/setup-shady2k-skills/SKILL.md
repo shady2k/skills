@@ -142,7 +142,7 @@ finishes. Then a compact table of only the entries that change or need a
 decision: a plain name, the current and recommended value, what it controls,
 and what accepting or changing it means in behaviour, time, cost and risk.
 Retained settings take one line, detailed on request, saying what they mean in
-plain words ("new backlog problems block a commit, old ones do not"), never
+plain words ("tests are written before implementation"), never
 their values or labels. Cleanup lists tasks by
 title, grouped by what will happen to them.
 
@@ -167,16 +167,12 @@ questionnaire**.
 - **Who works this way:** only the person running setup, or everyone who works
   in the repository. Always a question on first setup, asked before the rest,
   because it decides what binds other people; show who else committed recently.
-  **Personal:** the plugin for this person only, the hooks active only in their
-  clone, no CI enforcement; the shared files are committed but bind nobody
-  else, and the tracker changes stay visible to all. **Team:** the plugin also
-  offered at the project level where the harness has one (in Claude Code the
-  plugin's source becomes known to anyone who trusts the folder; each person
-  still installs it once), the install line in the agent doc for every other
-  harness, written from [agents.md](references/agents.md), the set's one list
-  of install and connect commands, hooks connected in every clone, and CI
-  enforcing the checks on everyone's commits. Team is a decision for the
-  team, not only for this person: say so. A rerun keeps the recorded answer.
+  **Personal:** install the plugin for this person. Use any local product
+  check commands the project provides. **Team:** offer the plugin at project
+  level where the harness supports it and include the install line in the
+  agent doc for other harnesses, following [agents.md](references/agents.md).
+  Record how contributors run local product checks and which executable
+  checks the project requires in CI. A rerun keeps the recorded scope.
   Where the project needs owner approval for changes to executable
   barriers, agree on the owner account, protected paths and branch using the
   [host rules](references/codeowners.md).
@@ -288,7 +284,7 @@ questionnaire**.
   profile.
 
   Where CI runs product checks on changes that cannot touch the product
-  (documents, the tracker, the set's own hooks and scripts), or gives
+  (documentation and tracker data, for example), or gives
   unfinished work no way to skip a full run, recommend fixing it as a task
   filed with the setup task, by the protocol's **Only what the milestone chose
   is intake**, by the protocol's **Cheapest check first** and **Know what a
@@ -436,12 +432,10 @@ and can only add; a pattern that could hang on a long text is refused. With
 `consent` false the rest may be absent.
 The execution numbers are examples. Leave `currentMilestone` unset when the
 project has no active slice.
-`presentDocuments` is also where the target architecture is read: the purpose
-command takes the documents it names and reads the `Solution strategy` section
-of the one that holds it, so a project names the place once. A project that
-names no present documents is read at the layout's place,
-`docs/system/architecture.md`; a project with neither has no target architecture
-recorded, and its briefs say so.
+Read the files in `presentDocuments` directly for the target architecture's
+`Solution strategy` section. Where the list is unset or empty, read
+`docs/system/architecture.md` if it exists. If no strategy is recorded, say
+so in the brief.
 
 `notifyPushes` is the project's only note about the owner's channel: the
 channel itself — the command and wherever it keeps its token — is the
@@ -492,8 +486,8 @@ connection checks.
 by the protocol's [**Starting from nothing**](references/starting.md). In a
 folder that is not yet a repository, create it with the owner's agreement,
 saying where its remote will be or that there is none yet. An empty repository
-has no CI to prove against: prove the local hooks, and record the CI checks as
-wired by the walking skeleton, the first feature. Once work is to be kept,
+has no CI to prove against. Verify any available local product checks and
+configure CI with the first end-to-end feature. Once work is to be kept,
 create the setup task first, then seed only the agreed
 vision, current slice and resource locations. The charter comes from
 `/to-milestone` when the user runs it. Setup may finish with no active work or current capabilities. Prove supported product checks
