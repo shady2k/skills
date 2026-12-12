@@ -34,6 +34,13 @@ Cover both sides, with parallel reviewers where useful:
   reviewed against its criterion and source requirement. A changed signature,
   return value or behaviour is followed to every caller, in code the diff does
   not touch too: that is where a change breaks unseen.
+- **An interface the change touches:** review it in passes and keep them in
+  this order, so a breakage that stops a person is never lost among the
+  cosmetics: first what makes a screen unusable or a path wrong — unreadable
+  content, overlap or clipping, a flow that cannot be finished, a focus held
+  where it does not belong — then whether the controls are the right ones and
+  are easy to use, and last the visual polish and the noise. A finding in the
+  first pass blocks acceptance; a preference in the last one does not.
 - **Load:** what is right for one user and wrong for many: a check followed by
   a write that another process can slip between, a query per item, memory or a
   list that only grows, work every process repeats, state kept per process that

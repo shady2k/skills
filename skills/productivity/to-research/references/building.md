@@ -150,6 +150,26 @@ Then each can be checked and replaced alone.
 **Every screen has its states.** Loading, empty and error are part of the
 component from the start, not what is added after the happy path.
 
+**What a person entered survives.** An error while sending keeps the filled
+form as it was, with the message beside what caused it, and never clears the
+work to show that something failed. Coming back to a list from a detail keeps
+the filters, the selection and the place in the list the person left. Losing
+that costs them the work, and the click that caused it was the screen's.
+
+**Only what responds looks clickable.** A hover or click response marks a zone
+that really does something; a card that is not a way in does not react like
+one. A process shows one honest state at a time — waiting, running, done,
+failed — stated as it is, with no invented progress and no two notifications
+that disagree about the same step.
+
+**Reachable and readable for everyone.** Everything the screen offers is
+reached by moving through its controls in a visible order, with the focus
+marking where it is; closing a dialog or a menu returns focus where it came
+from, and only a modal keeps focus inside while it is open. A control that
+shows only an icon carries a name a person and their assistive tool can read, a
+status is never told by colour alone, and long text and narrow containers wrap
+or scroll instead of overflowing what holds them.
+
 ## Tests
 
 **Tests check behaviour through the interface.** A test calls what a user of

@@ -192,6 +192,19 @@ follows a reference, the comparison itself is the evidence, by
 [deciding.md](deciding.md)'s **A claim reaches only as far as its
 evidence**.
 
+A walk goes back as well as forward: after the happy path it leaves a form half
+filled and sends it with an error, then comes back from a detail to the list it
+came from — a screen that loses the input, the filters or the place is a failed
+walk, and it is judged as a first user meets it, not as someone who knows the
+code can reach it.
+
+What a walk of a screen can prove is bounded by how it was made. A reading of
+the code, a rendered snapshot or a screenshot shows one moment of one state,
+so it proves no dynamic behaviour, no keyboard path, no input kept across an
+error and no real contrast: where the walk rested on such evidence, the
+acceptance report names which of these were not checked, so they are never read
+as passed.
+
 For a new user path, UI, CLI or agent workflow, an independent reviewer runs
 the built product with a representative real input and observes the outcome.
 An LLM evaluation may follow once the deterministic check of that path

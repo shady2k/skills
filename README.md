@@ -258,10 +258,10 @@ In Claude Code the plugin prefixes them: `/shady2k-skills:ask-shady2k`.
 | skill | what it does | when to use it |
 | --- | --- | --- |
 | [ask-shady2k](skills/backlog/ask-shady2k/SKILL.md) | Reads project records and reports progress, risks and next steps. | At the start of a session, after a break, in an unfamiliar project, whenever you are unsure what comes next, before a standup. |
-| [setup-shady2k-skills](skills/backlog/setup-shady2k-skills/SKILL.md) | Connects the tracker and executable checks. Upgrade removes recognized legacy wiring and refreshes the old tracker connection before reconnecting. Ambiguous wiring is reported. | Once per project, and again when a skill says the installation is out of date. |
+| [setup-shady2k-skills](skills/backlog/setup-shady2k-skills/SKILL.md) | Connects the tracker and executable checks. Upgrade removes recognized legacy wiring and refreshes the old tracker connection before reconnecting. Ambiguous wiring is reported. The protocol reference covers interface behaviour, basic accessibility and evidence from live checks. | Once per project, and again when a skill says the installation is out of date. |
 | [to-milestone](skills/backlog/to-milestone/SKILL.md) | Agrees outcomes, exclusions and changes to scope. | When the current version is done, or a project has no agreed next step. |
 | [refine-practices](skills/engineering/refine-practices/SKILL.md) | Reads how the work has gone since the last retrospective and judges the active practices first: the classes of error that came back, each put to you with a recommended practice to add or retire, and the practices that caught nothing in the period with what each costs, to retire or loosen — the ones guarding an expensive failure, such as publication, permissions or data loss, kept whatever the period held. Put to you as your project's setting for open questions says. | At the end of a milestone, when about five features have closed without one, or whenever you want to look back. |
-| [take-task](skills/engineering/take-task/SKILL.md) | Runs agreed work through implementation, product checks, review and acceptance. | When a feature is planned and you want it built while you are away, or when you ask the agent to build by handing the work to other agents. |
+| [take-task](skills/engineering/take-task/SKILL.md) | Runs agreed work through implementation, product checks, review and acceptance. Interface reviews start with blocking failures, then cover usability and visual polish. | When a feature is planned and you want it built while you are away, or when you ask the agent to build by handing the work to other agents. |
 | [handoff](skills/productivity/handoff/SKILL.md) | Keeps the work's state in the tracker and leaves what only this conversation knows where a fresh session will look, saying which effects already reached outside rather than leaving a status to be trusted. | Before you stop, or when a session gets too long. |
 | [ship-release](skills/engineering/ship-release/SKILL.md) | Carries merged, accepted work to its users: version by the project's scheme, release notes in what users can do, migrations with their reverse, rollout by environment with a check after each step and the rollback named before any step runs; a step already taken is read from the system that holds it, never run twice after a stop. A merged fix with approved review and green required CI proceeds to a patch without separate approval when the project allows the run to publish. For owner-only publishing, it prepares the release record for you. | When you request or agree to a release, or a merged fix qualifies for a patch under the project's recorded publishing permissions. |
 | [handle-incident](skills/engineering/handle-incident/SKILL.md) | Restores a product failing in use — each move read from the system that holds it, so a session taking over does not undo what is already undone — then finds the cause through `diagnose-bug`, then holds a blameless review whose actions are filed as work. | When a product runs for users and they report it is down or broken. |
@@ -854,6 +854,14 @@ through accepted work. Independent changes do not acquire blanket dependencies.
 Use the [living document guide and templates](skills/backlog/setup-shady2k-skills/documents.md).
 
 ## Changelog
+
+- **0.148.0** sets shared rules for keeping form input and list state, showing
+  real interactions and process states, and making screens accessible and
+  readable. Live interface checks cover returning to a screen and recovering
+  from an error. Acceptance reports name the behaviour, keyboard navigation,
+  input preservation and contrast left unverified by static evidence.
+  Interface reviews address blocking failures before usability and visual
+  polish. Existing installations stay compatible.
 
 - **0.147.2** refreshes an identified old tracker connection before reusing
   it, so reconnecting after migration does not reinstall the retired hooks.
