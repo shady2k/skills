@@ -2882,6 +2882,12 @@ const CASES = {
     if (up.code !== 0) { record(id, false, 'bring-up: ' + up.out); return; }
     const store = storeOf(ctx, 'A');
     const recDir = join(store, '.tracker-sync', 'recordings');
+    const revision = sh('git', ['-C', ctx.codeA, 'rev-parse', 'HEAD']).stdout.trim();
+    const initialRecord = mech(ctx, 'record', ['--revision', revision, '--checkout', ctx.codeA], { machine: 'A' });
+    if (initialRecord.code !== 0) {
+      record(id, false, 'explicit baseline recording: ' + initialRecord.out);
+      return;
+    }
     // A state with the size a tracker export of long histories has, in kilobytes:
     // every whole-state recording of an older version was a copy of exactly this.
     const padding = Array.from({ length: 2200 }, (_, i) => JSON.stringify({ id: 'pad-' + i, title: 'a state that takes up space in a store '.repeat(2), status: 'open', comments: [{ by: 'proof', text: 'a comment a tracker keeps '.repeat(3) }] })).join('\n') + '\n';
@@ -3309,7 +3315,7 @@ console.log(JSON.stringify({ pid: process.pid, whileHeld, afterRelease }));
       `connect exit ${r.code}; a local commit the remote does not hold: ${!!ran.value}; the watcher alive: ${alive}; the local write kept: ${/i-1|i-2/.test(kept)}; the head still for 4 s: ${headThen === headLater}; the sentence said ${count(said(r) + log, /cannot publish/g)} time(s)`);
     record('50-status-says-the-clone-cannot-publish',
       !!j && j.cannotPublish === true && /cannot publish/.test(String(j.publishRefused && j.publishRefused.said)) && count(mech(ctx, 'status', [], { repo: m.code, state: m.state, shim }).out, /cannot publish/) === 1,
-      `status cannotPublish: ${j && j.cannotPublish}; the line says it: ${/cannot publish/.test(String(j && j.publishRefused && j.publishRefused.said))}`);
+      `status cannotPublish: ${j && j.cannotPublish}; the line says it: ${/cannot publish/.test(String(j && j.publishRefused && j.publishRefused.said))}; exit ${s.code}: ${s.out.slice(0, 180)}`);
   },
 
   // 51. #skills-rntd: a merge costs what it changes. Two stores of the field's
