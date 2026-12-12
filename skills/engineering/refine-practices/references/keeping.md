@@ -6,9 +6,8 @@ What is tracked, what a session may not keep only to itself, where exploration
 ends and a commitment starts, and the lessons that outlive the work.
 
 **Tracked work.** Before implementing or changing the repository, find or file
-the task. Every commit names one or more existing leaf tasks by the project's
-convention, including research, documentation, prototypes and setup; initial
-setup files its own task during installation. Read-only discussion needs no
+the task. Track retained research, documentation and prototypes with the
+work they support. Setup files its own task during installation. Read-only discussion needs no
 issue until it produces work to keep. Where the project has no backlog
 integration yet, work stays read-only or in scratch space, and keeping files or
 commits waits for setup, which the user is asked to run. Record the task’s result where the integration says it is kept.

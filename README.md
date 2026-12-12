@@ -859,7 +859,7 @@ Use the [living document guide and templates](skills/backlog/setup-shady2k-skill
   revision’s rules. Review stops a second workaround for the same symptom.
 
 - **0.146.11** lets you ask setup to require your approval for changes to
-  milestone charters, the backlog gate and workflows on GitHub or Gitea.
+  milestone charters, the retired delivery checks and workflows on GitHub or Gitea.
   Ordinary pull requests keep their existing checks without an extra approval.
 
 - **0.146.10** gives each change one complete review. The lead verifies fixes

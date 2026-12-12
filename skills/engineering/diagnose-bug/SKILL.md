@@ -118,7 +118,7 @@ gives false comfort. **The missing boundary is itself the finding**: say so.
 
 - The original loop passes; the regression check exists, or why it does not is
 explained. - Every marked line is gone; throwaway harnesses are deleted. - Any
-approved commit names its task and says which hypothesis was confirmed. -
+approved fix says which hypothesis was confirmed and links its task in the result. -
 Passing local checks do not close the task: hand the result to the stage's
 integration and final acceptance, by this project's way of landing and the
 protocol's **How this project lands is recorded, and no skill assumes one

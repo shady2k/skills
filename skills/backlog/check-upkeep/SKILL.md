@@ -14,11 +14,11 @@ it files; it upgrades nothing and fixes nothing in the pass, because that
 work is tracked like any other.
 
 This project's **backlog integration** should have been provided to you: how
-its gate is run, how its tracker is driven, where its vision and charters
+its checks run, how its tracker is driven, where its vision and charters
 live. The project's agent doc points at it; follow the pointer before you
 write anything. If there is none, tell the user to run
 `/setup-shady2k-skills`, and leave the backlog as it is until then. The
-protocol (levels, lanes, the horizon, what a clean gate is) is
+protocol (levels, lanes, and the horizon) is
 [`protocol.md`](protocol.md), beside this file.
 
 Everything the owner reads follows the protocol's [**Speaking to the

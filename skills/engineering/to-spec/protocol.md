@@ -348,8 +348,8 @@ by [design.md](references/design.md)'s **The strategy is the target, and the
 views are the present**. So a change that makes one
 of them false updates it in the same landing, never in a later one: a
 command renamed, a component moved, a behaviour changed, a lesson whose cause
-was fixed. Review reads the diff against them as it reads it against the
-tests, and a stage is not accepted while one of them is known to be wrong. A
+was fixed. Review reads the changed behaviour alongside the affected documentation and
+product checks. A
 statement found stale outside such a change is corrected by the work that found
 it, as a repair, and named in its report. Keeping them short is part of keeping
 them true: an entry nobody would miss is removed, not archived.

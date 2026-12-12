@@ -16,7 +16,7 @@ the owner's side by the protocol's **Whoever started a run answers for it to
 the owner**, and the rest of this skill is that coordinator's.
 
 This project's **backlog integration** should have been provided to you: how
-its gate is run, how its tracker is driven, where its vision and charters
+its checks run, how its tracker is driven, where its vision and charters
 live. The project's agent doc points at it; follow the pointer before you
 write anything. If there is none, tell the user to run
 `/setup-shady2k-skills`, and leave the backlog as it is until then. Read
@@ -28,8 +28,7 @@ Take the feature, stage, task or bug the user named; otherwise propose a ready
 feature of the current milestone by name. Find or file the tracked work before
 any implementation. Read its requirements, spec, charter and code. Work already
 `submitted` resumes at integration and an `implemented` stage at acceptance,
-never from scratch. Before an item is offered to a worker, read the main line's
-history for a commit naming it, by the protocol's **Remaining work is counted
+never from scratch. Before an item is offered to a worker, read the main line and its linked landing, by the protocol's **Remaining work is counted
 from what landed**: a commit there means its work is landed and the item is
 merely unclosed, so it is closed rather than taken a second time — through
 `close-out` where it has a stage, and by the protocol's **A leaf with no stage

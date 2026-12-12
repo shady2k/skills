@@ -496,7 +496,7 @@ In a code repository of a product the agent doc points at the product's
 integration, by the relative path `../..`.
 Point every harness's loaded agent doc at the integration with:
 
-> All retained work and commits belong to tracked tasks. File discoveries through
+> Keep retained work in the tracker. File discoveries through
 > `to-backlog`; implement through `take-task`; close only after stage acceptance
 > through `close-out`. Read Backlog integration in <path> before writes. When a
 > skill reports the installation is out of date, run `setup-shady2k-skills`.
