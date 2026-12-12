@@ -158,14 +158,19 @@ if (actual !== policy.expected) {
   write('.github/workflows/product.yml', 'name: Product response\n');
   git('add', '.');
   git('commit', '-qm', 'Protect the accepted response');
-  const base = git('rev-parse', 'HEAD');
+  const originalBase = git('rev-parse', 'HEAD');
   const trusted = mkdtempSync(join(tmpdir(), 'setup-trusted-policy-'));
   t.after(() => rmSync(trusted, { recursive: true, force: true }));
   const verifier = join(trusted, 'response.mjs');
-  writeFileSync(verifier, git('show', `${base}:invariants/response.mjs`));
-  const policy = git('show', `${base}:checks/policy.json`);
-  const check = () => spawnSync(process.execPath, [verifier, join(root, 'response.txt'), policy], { encoding: 'utf8' });
-  const valid = check();
+  const response = join(trusted, 'response.txt');
+  const check = (base, candidate) => {
+    const merge = git('merge-tree', '--write-tree', base, candidate);
+    writeFileSync(verifier, git('show', `${base}:invariants/response.mjs`));
+    writeFileSync(response, git('show', `${merge}:response.txt`));
+    const policy = git('show', `${base}:checks/policy.json`);
+    return spawnSync(process.execPath, [verifier, response, policy], { encoding: 'utf8' });
+  };
+  const valid = check(originalBase, originalBase);
   assert.equal(valid.status, 0);
   assert.equal(valid.stdout + valid.stderr, '');
 
@@ -175,9 +180,18 @@ if (actual !== policy.expected) {
   write('.github/workflows/product.yml', 'name: Candidate verdict\n');
   git('add', '.');
   git('commit', '-qm', 'Change product response and candidate policy');
-  assert.notEqual(git('rev-parse', 'HEAD'), base);
+  const candidate = git('rev-parse', 'HEAD');
 
-  const rejected = check();
+  git('switch', '-qc', 'target', originalBase);
+  write('base-only.txt', 'The target moved.\n');
+  git('add', '.');
+  git('commit', '-qm', 'Advance target branch');
+  const currentBase = git('rev-parse', 'HEAD');
+  assert.notEqual(currentBase, originalBase);
+  assert.notEqual(git('merge-tree', '--write-tree', currentBase, candidate),
+    git('merge-tree', '--write-tree', originalBase, candidate));
+
+  const rejected = check(currentBase, candidate);
   assert.equal(rejected.status, 1);
   assert.match(rejected.stderr, /Restore the expected product response/);
 });

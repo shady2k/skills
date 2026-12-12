@@ -460,11 +460,14 @@ planning and reporting independently of the delivery checks.
 from the plugin. Review the proposed changes and warnings. Rerun with
 `--apply` and review the diff. Resolve or report named ambiguous wiring
 using the integration and history. Check configured hook locations, connect
-scripts, CI dependencies and required status names on the forge. Remove only
-obsolete required statuses with the project's authorization. Preserve shared
-check commands, other required statuses, tracker data and old snapshots.
-Keep a replaced status until its corresponding migration can land under the
-existing rules. Run the migration again and verify an empty diff.
+scripts and CI dependencies. In GitHub or Gitea, list the required status
+checks on every protected branch affected by the migration. Record the exact
+names supplied by the checks being retired. With the project's authorization,
+remove those names from the required list as part of the migration and read
+the policy back from the forge. Verify that a test PR is no longer waiting
+for a removed status and still requires the executable product checks.
+Keep other statuses, tracker data and snapshots. Run the migration again
+and verify an empty diff.
 
 **Checks:** use **Executable barriers and their trusted policy** in
 [checks.md](references/checks.md) and the [host template](references/codeowners.md).

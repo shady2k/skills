@@ -21,15 +21,13 @@ console, where its settings and secrets
 live — outside the repository, with whatever runs the product — and the
 pipeline that builds, checks and releases it. These are project decisions
 taken once too, changed by a change that needs them to change; a release uses
-what is decided, and never invents a second path so it can ship. Where a machine can check a rule (no literal colour or size
-in a component, no bare element in a page, no import against the direction of
-dependencies, no reach into a capability except through its one entry point),
-the project makes it a lint rule in the same change, so it
-binds instead of being remembered. The check is scoped by the property it
-guards, never by the folder it was first written for, so code that moves stays
-judged. And it is proved by catching a violation planted outside that first
-place: a check that has never fired where its rule reaches is a folder's
-convention, not the project's architecture fitness function.
+what is decided, and never invents a second path so it can ship. First put each capability behind its owning code and entry point.
+Enforce a boundary that the code cannot express by construction with a
+deterministic rule. Prove that it catches a violation wherever it can occur,
+including outside the first directory. Protect the rule and fixtures by
+[**Executable barriers and their trusted policy**](checks.md). Once the check
+holds the boundary, remove instructions that repeat the rule.
+
 
 ## Code
 
@@ -103,7 +101,11 @@ with no return.
 
 **One source for each fact.** A constant, a setting, a type, a user-facing text
 lives in one place and is referenced from there, never repeated as a literal
-across the code. Settings and secrets live outside the code.
+across the code. Generate schemas and help from the code that owns their
+definitions. Give agents the relevant directory’s existing instructions as
+they enter it. During ordinary changes and reviews, prune rules that no longer
+match the code or that an executable check already enforces. Settings and
+secrets live outside the code.
 
 **A missing input is an error.** Fail fast, and a guard fails closed: an empty,
 missing or unreadable input (a file, a setting, a configuration, a response)
@@ -156,7 +158,12 @@ ran or in what order. Then a refactoring changes no test, and a test that had
 to change says the behaviour changed; a behaviour change must change tests,
 which is their job.
 
-**A test fails when its behaviour breaks.** A test that still passes with the
+**A test fails when its behaviour breaks.** Run each new test once on the
+real failing behaviour through the product entry point. For a new path,
+use the real previous implementation or a deliberately broken version of
+the actual path. First observe the expected failure, then verify the fix.
+Lightweight mutation or property-based testing on the diff can add evidence.
+A test that still passes with the
 behaviour it names broken guards nothing. Its expected value comes from the
 requirement or an independent example, and its strength is checked by breaking
 what it guards: a mutation run on the changed code where the project has one,

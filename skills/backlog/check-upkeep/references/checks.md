@@ -236,6 +236,11 @@ follows a reference, the comparison itself is the evidence, by
 [deciding.md](deciding.md)'s **A claim reaches only as far as its
 evidence**.
 
+For a new user path, UI, CLI or agent workflow, an independent reviewer runs
+the built product with a representative real input and observes the outcome.
+An LLM evaluation may follow once the deterministic check of that path
+passes.
+
 **CI is not where failures are diagnosed.** A CI failure is a clue: read its
 log once, then reproduce it here, instrumented, recreating what CI has that
 this machine lacks (load, timing, parallelism, environment). A fix is pushed
@@ -290,29 +295,29 @@ the run itself (its annotations) and from the account's limits before
 anything outside is blamed, and it is not started again until that cause is
 gone.
 
-**Executable barriers and their trusted policy.** Put deterministic product
-and architecture checks in the project's existing CI. Choose tools suited to
-the project. Each rule has a passing fixture and a counterexample that fails
-with the violation and the remedy. Successful checks are quiet. Freeze
-behavioural tests that express the owner's red lines under `invariants/`.
-A thin fork also checks the candidate against the pinned upstream revision
-using the trusted `fork-allowlist`. The upstream diff serves a different
-purpose from the PR's diff against its target branch.
+**Executable barriers and their trusted policy.** Put a narrow set of
+deterministic product and architecture rules in the project's existing CI.
+Choose tools suited to the project. Successful checks are quiet. Each rule
+has a passing fixture and a counterexample that fails with the violation
+and the remedy. Freeze protected behavioural tests under `invariants/`.
+For a thin fork, check the entire accumulated delta from the pinned upstream
+revision against the trusted `fork-allowlist`, including deletions and both
+paths of every rename.
 
 Require an independent status whose producer and job definition are pinned
-by the host. Load rules, fixtures, tests and allowlists at the exact target
-branch SHA. Run them against the separate candidate SHA in isolation, with
-no secrets or write credentials. Report the result for that pair and
-recheck when either SHA changes. Protect the executable policy and CI paths
-with the host's [code-owner rules](codeowners.md). A short `INVARIANTS.md` may
-explain the red lines for readers. It has no role in the verdict.
+by the host. Read rules, fixtures, tests and allowlists from the exact trusted
+target SHA. Run them on the candidate merge with the current target branch,
+in isolation without secrets or write credentials. Bind the verdict to the
+tested merge candidate and base. Use a merge queue or require a rerun whenever
+the base or candidate moves. Protect executable policy and CI paths with the
+project’s code-owner rules.
 
 Use the same rules early through the environment's existing pre-edit or
 local check mechanism where supported. Required CI still runs independently.
 Prove a valid candidate, a violation, and attempts to weaken the rule, test
-and CI definition in the candidate. Exercise base movement and the fork
-case where applicable. If the host cannot bind the status to a trusted
-producer and definition, report that protection as unavailable.
+and CI definition on the candidate. Include a target movement and, for a
+fork, renamed and deleted paths. If the host cannot bind the status to a
+trusted producer and definition, report that protection as unavailable.
 
 A change to the barriers needs explicit owner approval for the affected
 paths and SHAs. Run the old checks and record the narrowly authorized

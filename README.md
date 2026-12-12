@@ -804,7 +804,9 @@ work it was.
 The project chooses executable product and architecture checks. Valid inputs
 pass quietly. Each violation names the problem and the fix, and has a fixture
 that proves it is caught. CI uses rules and protected tests from the exact
-target revision to check the candidate. Owner review protects these files,
+target revision to check the merge candidate. The owner approves the first
+proposed change to an agreed public contract, state owner, policy route or
+fork boundary. An independent reviewer runs new paths on the built product. Owner review protects these files,
 the fork allowlist where applicable and CI configuration. Review stops a
 second workaround for the same symptom and starts diagnosis.
 
@@ -852,6 +854,10 @@ through accepted work. Independent changes do not acquire blanket dependencies.
 Use the [living document guide and templates](skills/backlog/setup-shady2k-skills/documents.md).
 
 ## Changelog
+
+- **0.147.1** checks the actual merge candidate against the latest target
+  policy, stops on the first proposed change to an agreed boundary, and has an
+  independent reviewer run new user paths on the built product.
 
 - **0.147.0** lets you deliver changes without blocking on tracker records or
   document formatting. Rerun setup to remove recognized legacy wiring while

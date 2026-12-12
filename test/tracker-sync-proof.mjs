@@ -2208,7 +2208,12 @@ const CASES = {
     const commit = sh('git', ['-C', ctx.codeA, '-c', 'user.name=proof', '-c', 'user.email=proof@local', 'commit', '-qm', 'explicitly recorded commit']);
     const rev = sh('git', ['-C', ctx.codeA, 'rev-parse', 'HEAD']).stdout.trim();
     const file = join(recDir, rev + '.jsonl');
-    const wrote = mech(ctx, 'record', ['--revision', rev, '--checkout', ctx.codeA], { machine: 'A' });
+    // An explicit caller can still inherit Git's checkout environment. The
+    // store commands must ignore it even though connect installs no hooks.
+    const wrote = mech(ctx, 'record', ['--revision', rev, '--checkout', ctx.codeA], {
+      machine: 'A',
+      env: { GIT_DIR: join(ctx.codeA, '.git'), GIT_WORK_TREE: ctx.codeA },
+    });
     const body = existsSync(file) ? readFileSync(file, 'utf8') : '';
     const bodyRead = existsSync(file) ? exportAt(ctx, 'A', rev) : { code: 1, stdout: '' };
     record('17-explicit-recording', commit.code === 0 && wrote.code === 0 && body.trim().startsWith('{') && bodyRead.stdout.includes('"i-1"'),

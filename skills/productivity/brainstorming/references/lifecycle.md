@@ -97,6 +97,11 @@ outcome's success signal is the frame's, measured by [product.md](product.md)'s
 hypothesis form where one exists, and seen in use by
 [checks.md](checks.md)'s **Reached, not just built**.
 
+**Resolve the disputed behaviour before writing code.** Ask the few questions
+whose answers could change the result. Capture one to three concrete
+`WHEN`/`THEN` examples for that dispute in the existing task or pull request.
+Use them to verify the agreed behaviour.
+
 **The shortest path is the default.** A stage is added because the work's
 scale, uncertainty or risk calls for it, never because it exists. A
 trivial, reversible, understood change — a colour, a text, a constant — is
