@@ -66,6 +66,16 @@ practice**](references/deciding.md).
 - **What nobody knows becomes a question**, with who can answer it, never a
   guess written as fact.
 
+The goal comes out of the same walk: question 3 is the objective in the
+person's own words, and question 4 — what would prove the idea right — is its
+two or three key results, each a number somebody would look at,
+the value that counts as reached, and the date the period closes, by the
+protocol's [**A project's goal is its key results, and every piece of work names
+the one it moves**](references/okr.md). Offer the smallest set of numbers that
+would show the objective reached, taken from what the person says they would
+look at; where they give none, the goal has no key results yet, and that is
+said rather than filled in with a number nobody chose.
+
 When a belief is cheaper to try than to discuss, say so and offer
 `to-prototype`; when a fact can be looked up, `to-research`.
 
@@ -98,9 +108,44 @@ runs in it as the product's code repository.
   belongs to the specs, later.
 - Write only what was said or agreed. An idea of yours the person did not take
   stays out; one they took is quoted from the line where they took it.
+- **A decision taken is written then.** A decision about the product made after
+  the documents exist — in an orientation, a run's preflight, or any
+  conversation that is not this one — is written here in the same turn, by the
+  protocol's **A decision the owner gives is kept, not only obeyed**: the kind
+  it changes, the source line and the quote, and no wait for a shaping session.
+  The line in the conversation's source record is not that write: `S-…` keeps
+  what was said, and the requirement, use case or question is what the next run
+  reads. A rule the person states themselves is written into those documents at
+  once, in the sense they gave it and no wider, quoted from their line; putting
+  it in the document's sentence is part of the write, not a reading that waits.
+  The direct write touches the kinds the words need and no others — a
+  requirement for what a user sees, the use case's step where a journey changes
+  — instead of building a chain around it.
+- **What is derived is said back before it is written.** What the agent reads
+  into the words — a menu that stays visible without prices, what follows
+  dispatch — is not the same thing: before a requirement, a journey or a story
+  goes past the words they spoke, say back in your own words the goal it serves
+  and the way the product meets it, by the protocol's [**The goal and the way
+  are said back before the work, and a yes answers those
+  words**](references/speaking.md), and write that reading on their confirmation
+  of the sentence, or leave it as an open question until then. The citation of a
+  confirmed reading names two lines — the proposal that was put to them and
+  their answer to it — because the phrase they first spoke does not show what
+  they agreed to beyond it. A story is the case easiest to miss: its `So that:`
+  is a motive, and a motive they never named is a reading like any other, so a
+  story carrying one stays a proposal or an open question until they confirm
+  it, while the words they did say are written as the requirement or use case
+  without it. Rendering their words into the kind's own form — a requirement's
+  sentence, the `As:` and `I want:` lines of a story they described — is not a
+  reading; the line they never spoke is.
 - The key journeys and the principles the owner states each get a stable id
   in the vision record, and each milestone outcome names the journeys and
   principles it serves in its `Serves:` line.
+- The objective is the vision's `## Outcome`, in one sentence, and its key
+  results are `K1:` lines under `## Success signal`, with the `Due:` date the
+  period closes, by the protocol's rule above. A key result that is still a
+  belief is written as a hypothesis with its measure and threshold, and the key
+  result names that hypothesis.
 
 Run the product-documents check before keeping them and correct what it
 refuses.
@@ -111,6 +156,8 @@ It is done when an engineer could start the first feature. Check, and say what
 is still missing rather than filling it in:
 
 - who uses it, and the problem, with the person's own evidence;
+- the objective in one sentence, and two or three key results with the value
+  that counts as reached and the date the period closes;
 - the first journey, its steps, and what can go wrong at each;
 - the rules a user would notice (limits, times, prices, who sees what);
 - what is out;
@@ -131,7 +178,9 @@ requirement, a cost. The threshold is never moved to fit the measure's
 answer; that asks the belief questions until one gives the wanted one.
 Where the reading is asked for as part of planning the next slice,
 `to-milestone` plans with the results; the reading and the record stay
-this skill's.
+this skill's. A key result written as a hypothesis is read the same way, and
+that reading is the key result's own: the value against the date the goal
+promised.
 
 ## 6. Close in plain words
 

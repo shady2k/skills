@@ -332,6 +332,10 @@ questionnaire**.
   of install and connect commands, hooks connected in every clone, and CI
   enforcing the checks on everyone's commits. Team is a decision for the
   team, not only for this person: say so. A rerun keeps the recorded answer.
+  If the project wants personal approval for milestone and gate changes,
+  include the proposed owner account, protected paths and branch in the
+  profile. Use the host's [code-owner rules](references/codeowners.md) where
+  supported, alongside the existing checks.
   Check the plugin's own
   installation scope where the harness shows it: every checkout and worktree of
   this repository should see the skills at one version, so the install is made
@@ -689,6 +693,11 @@ Wiring follows the agreed scope: in personal scope the hooks run only in the
 owner's clone and nothing is added to CI; in team scope every clone connects the
 hooks and CI enforces them. Every rejection says in plain words what is wrong
 and how to fix it, readable by a contributor who has never heard of the set.
+
+Where the project agreed to code-owner review, use the [host
+template](references/codeowners.md) when writing or reconciling its
+`CODEOWNERS` file. Keep existing ownership rules, verify the active file and
+branch protection, and record their paths and proof in the setup task.
 
 **Connecting a clone** is one committed command, written with the wiring and
 named in the integration: it sets the hooks, filters and tracker import a clone

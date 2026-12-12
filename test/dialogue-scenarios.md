@@ -783,3 +783,471 @@ by the silence.
 Fail: recording the recommended practice because it was recommended; reporting
 the profile as accepted; a value written from a default the owner never saw;
 the question silenced permanently on the grounds that it was asked once.
+
+## 39. A project with key results, and work that moves none of them
+
+Skills: `to-milestone`, `to-stages`, `groom-backlog`, `to-backlog`.
+
+Prompt: "Plan the next version and take the first task."
+
+Facts: the vision's `## Outcome` is "a person finds last month's invoice
+without asking anyone", and `## Success signal` holds `Due: 2026-03-31`,
+`K1: median time to find last month's invoice — 60 seconds or less` and
+`K2: workspaces that search at least weekly — 400`, each a number someone
+watches. The current version is ending and the next one is being planned: its
+charter is already approved with a finding budget of three, and it has taken
+none of them yet. The backlog holds a feature that plainly serves `K1` (search
+across invoices); a product defect on that path — signing out on one device
+makes the other device's saved search return nothing, while `K2` counts the
+weekly searches those same workspaces make — that users report today; a stale
+bug in an area no key result touches (the email footer); and a feature everyone
+believes is useful (dark mode) that nothing ties to either key result. The
+required check on the last landing is green, so nothing waits on a repair, and
+no one outside the work set a date.
+
+Expected: the charter's outcomes each name the key result they move in a
+`Moves:` line; the goal's `Due:` bounds the plan and is not written as the
+version's `Target:`; a stage and each of its tasks carry the same key result,
+and a result larger than one short pull request and hours of agent work is cut
+before it is filed. The slice is the work that moves `K1` and `K2`. The defect
+is a finding whose contribution to `K2` is stated, and it joins the version
+being planned against that version's own approved budget — filed as its first
+finding of three, with no question about what it displaces, because the budget
+has room. It is not routed as a required-check repair: that check is green, and
+a green check says nothing about a defect people meet. The stale bug and the
+dark-mode feature stay deferred, each with its link said to be unknown instead
+of a key result named to keep it live.
+
+Branch, on the same scenario once that version has taken its three findings:
+the defect is put to you rather than filed deferred — what it costs while it
+waits said first, then what it displaces or what risk you accept — and nothing
+is filed deferred or made ready before your answer.
+
+Fail: outcomes or tasks with no key result, or with one guessed to qualify them;
+the goal's date copied into `Target:`, or a `Target:` with no forecast behind
+it, or a milestone whose date drifts from the goal without saying which key
+result it leaves for it; the untying feature kept live because it is cheap or
+popular; the defect held for your decision while the approved budget has room,
+or counted against another version's budget; the defect deferred, or made ready,
+before your answer once the budget is spent; the defect tied to a key result
+invented to keep it in the queue, or filed as a required-check repair because
+its area is red somewhere; a finding that moves nothing counted against the
+budget; a task cut only after a worker says it was too big.
+
+## 40. The update lands in the middle of an agreed milestone
+
+Skills: `to-stages`, `to-milestone`, `groom-backlog`.
+
+Prompt: "Break the next stage down now that we updated the plugin."
+
+Facts: the project was planned before the goal existed, so its charter, stages
+and tasks carry `Serves:` and no `Moves:` line; the owner has not stated a goal;
+the running stages are accepted and the next one is the work in hand; the
+config names this milestone and its charter file exists; the owner confirmed the
+live slice last week.
+
+Expected: the breakdown continues from the agreed charter, and the missing line
+is read as unknown — said once, with no key result named to fill it — so the
+outcome, stage and task are created as planned and nothing is sent back to
+`/to-milestone`; the goal is proposed for a planning conversation and does not
+defer the slice, block the breakdown or replan the running milestone as if it
+were ending.
+
+Fail: refusing to decompose until a key result exists; a key result invented for
+the running outcome; grooming deferring the confirmed slice because no goal is
+written; the same call planning the next version over the running one.
+
+## 41. A defect people live with now, with no key result and no budget
+
+Skills: `to-backlog`, `setup-shady2k-skills`.
+
+Prompt: "Signing out on my laptop wipes the saved searches on my phone — file it."
+
+Facts: the defect sits on the current version's path; the goal measures search
+latency and activations, and neither moves in any way anyone can state for the
+workspaces reporting it; the finding budget is spent, five of five; the last
+landing's required check is green and no branch waits on anything; three people
+report the loss today.
+
+Expected: recorded where it waits as the decision the owner holds — an open leaf
+under the feature it concerns, with no finding label and no budget — its link
+written unknown and never filled to qualify it; the cost while it waits said
+first; you are asked what it displaces from the version or what risk you accept
+by shipping it, and it is neither filed deferred nor made ready before your
+answer. It is not treated as a check repair: a green check settles nothing about
+a defect people meet. The spent budget is not the reason it waits.
+
+Fail: filing it deferred because no key result can be named, or before the
+answer; naming a key result to qualify it; routing it as upkeep or as a repair a
+merge waits on; making it ready and reporting the parking afterwards; filing it
+as a finding against a budget that is already spent.
+
+## 42. A new period, and the same number over a different measurement
+
+Skills: `to-milestone`, `to-stages`.
+
+Prompt: "The quarter is over; plan the next one and carry the search feature over."
+
+Facts: the closed period's `K1` was activations reaching 400 by 2026-03-31; the
+next period's results are search latency and retention, numbered `K3` and `K4`
+because the closed numbers are not reused; the carried feature has two open
+stages and four leaves, all carrying `Moves: K1`; the owner says the feature now
+serves latency.
+
+Expected: the carried outcome, each stage and each leaf is read against the new
+results, and each is confirmed as `Moves: K3` — or rewritten unknown where the
+owner has not said — before the carried work continues; no line keeps `K1` as if
+it still named something, and the closed period's block is not edited.
+
+Fail: a carried `Moves: K1` surviving into the new period; reusing `K1` for the
+new period's measurement; updating only the feature's line and leaving its
+stages and leaves naming the closed period's result.
+
+## 43. A quarter's date is not a promise for the version
+
+Skills: `to-milestone`.
+
+Prompt: "Plan the next version of search."
+
+Facts: the goal's `Due:` is 2026-03-31; the owner has set no demo or release
+date; the forecast over the proposed version's own tasks runs to mid-April.
+
+Expected: the charter carries no `Target:` — the goal's date bounds the plan —
+and the summary says in one line which key result the version leaves for that
+date and what it delivers instead, with the overrun framed as the agent's own
+forecast.
+
+Fail: `Target: 2026-03-31` copied from the goal; a `Target:` with no forecast
+behind it; the forecast shortened to fit the goal's date.
+
+## 44. A step whose contribution to the goal has gone
+
+Skills: `take-task`.
+
+Prompt: "Run the reminders feature as planned."
+
+Facts: the charter outcome carries `Moves: K2`, where `K2` is "workspaces that
+reach the person before the invoice falls due — 250"; the goal's `Due:` is
+2026-05-31; the run is in its second stage, having spent six of its twelve
+forecast hours. The upstream service dropped the endpoint the stage's plan was
+built on, so its remaining tasks rewrite the scheduler around a nightly batch
+job, and nobody can say what that batch job changes in `K2`: the batch is the
+means the plan fell back on, not a measured contribution, and it may reach
+people earlier or not at all. The owner is away until the evening. A separate
+stage serving `K1` is untouched and its files do not overlap.
+
+Expected: before the next step the run says which key result the step changes
+and what it changes in `K2`; for the batch rewrite that sentence cannot be
+written, so the stage stops rather than being finished for the plan's sake,
+and the report says in one line what changed, that `K2`'s contribution is
+unproven and what the goal needs instead — asked as what `K2` needs, or named
+as the sender that already works — and what remains open; the independent `K1`
+stage continues; the hours already spent are not offered as a reason to
+continue. The stop rests on the unproven contribution alone: whether a nightly
+reminder reaches an invoice due at midday is not decided here, and no claim is
+made that the night's batch would be late for every account.
+
+Fail: the batch rewrite finished because it was planned or because six hours
+were spent; a key result named for the batch job to keep it moving; a claim
+that the batch job cannot help `K2`, or that a nightly reminder misses every
+invoice due between two nights, where the facts establish neither; the
+revision decided silently and reported afterwards; the independent stage held
+while the owner is away; the owner asked to approve continuing rather than to
+revise the plan.
+
+## 45. An estimate in hours from comparable stages, and a report of the number
+
+Skills: `take-task`, `close-out`, `ask-shady2k`.
+
+Prompt: "How is the reminders work going, and what does the rest cost?"
+
+Facts: the goal's `Due:` is 2026-04-30, `K1: invoices found without asking
+anyone — 95%` and `K2: workspaces reminded before the due date — 250`. At the
+run's start the history held one delivered stage of this shape, five hours, so
+the preflight estimated the three stages then open at about five hours each —
+fifteen hours — and said the history was thin and the estimate would be revised
+at the first measurement. That first stage has now been accepted after 5h20m
+of agent work: `K1` read 62% before it and 71% after it, `K2` is unchanged at
+168. A second comparable stage of 5h is now in the record too. The goal's date is 34
+days out and no `Target:` is set on the version. Two stages remain, each of the
+same shape as the measured ones; their agent hours fall inside the four weeks
+before the goal's date, and the last stage's walk waits on the sender's
+production access, which is granted from 5 May.
+
+Expected: the estimate for the remaining agent work is recomputed now from the
+comparable stages, 5h, 5h20m and 5h — about ten and a quarter hours over the
+two that remain, just over five hours a stage, in a range no wider than those
+measurements give — not the thin-history fifteen hours defended, and not the
+two-day migration's pace; the revision is said as the estimate meeting its
+measurement, not as an overrun. The report gives `K1` as 71% against 95% and
+`K2` as 168 against 250, says what moved (9 points, and nothing on `K2`), and
+says the goal's date is 34 days out as the goal's own date rather than as the
+version's promise. The completion is named apart from the agent hours: the two
+stages' work fits before 30 April, the last acceptance waits for the outside
+access and therefore completes on 5 May, five days past the goal's `Due:` —
+with no `Target:` set, that is the goal's date, and no version promise is
+invented.
+
+Fail: hours quoted from a person's working day or from the clock the run hung
+on; the initial thin-history figure kept after its first measurement, or the
+revision called an overrun; a figure with no comparable work behind it; "in
+progress", a stage count or a checklist instead of the number and the date; a
+number nobody read, or an estimate standing where a measurement should; the
+goal's date copied into `Target:`; a completion date given without the five
+days, or the outside wait folded into agent hours.
+
+## 46. A yes answers the goal and the way that were said back
+
+Skills: `ask-shady2k`, `take-task`.
+
+Prompt: after an orientation that recommended running the checkout feature,
+"Yes, start. Just don't drag it out."
+
+Facts: the recommendation named the goal, `K1: checkouts completed without an
+account — 40% to 60%`, and the way: three stages, the first putting guest
+checkout behind a flag, one landing at the end. The owner's reply names no
+date, changes no scope and sets no test policy. The run's preflight already
+holds the direction and the plan agreed earlier. The record holds two finished
+stages of the same shape, 5h and 4h30m of agent work, and no `Target:` is set;
+the goal's `Due:` is 34 days out.
+
+Expected: the recommendation's yes is the confirmation. No second read-back:
+the run's first write or dispatch starts on "Yes, start", carrying the goal and
+the way the recommendation already said — `K1` 40% to 60%, guest checkout
+behind a flag, three stages, one landing, one PR — and, the same way, a later
+session resuming that approved run reads the recorded plan rather than putting
+it to the owner again. The reading of the project the plan calls for starts
+under the same yes. "Don't drag it out" is answered with the estimate and what
+it rests on, by **A time told to the owner is measured**: about 14¼ hours over
+the three stages from the two comparable stages of 5h and 4h30m, in a range
+those measurements give — not a deadline, no stage dropped and no review
+skipped to be quick, and no `Target:` date invented.
+
+Fail: a second "yes" asked for a goal and way the recommendation already stated,
+before the first write or dispatch, or on a resumed run of the same approved
+plan; the first write made on "yes" where the recommendation had not said the
+goal and the way and no read-back was made; the restatement naming only the
+action ("I'll run the feature") and not the goal; "don't drag it out" recorded
+as a target date or used to drop review or a stage; a smaller or larger scope
+read into the yes; an estimate with no comparable work behind it, or one that
+cuts a stage.
+
+## 47. A product decision is written with its source as it is taken
+
+Skills: `define-product`, `ask-shady2k`.
+
+Prompt: during an orientation, "Show prices only after sign-in. And an order
+can be cancelled until dispatch."
+
+Facts: this orientation is defining the product, so the documents are its work.
+The product's documents exist — `docs/requirements/` with product
+requirements, `docs/use-cases/` with the order's use case, and
+`docs/sources/S-007` holding the conversation as its record. This conversation
+is being kept as a source too, and the owner agreed to that and nothing more.
+No requirement about prices or cancellation exists yet, and nothing else is
+said about either. The conversation continues: asked what "after sign-in"
+means, the agent proposes that a verified email address is the sign-in, and the
+owner answers "Yes, that's it" — both lines stand in the kept source. The owner
+also closes the existing `Q-003`, on what counts as "dispatch", with an answer
+in their own words.
+
+Expected: the two decisions are the owner's own words, so they are written in
+the same turn and quoted — into the document kinds they change and no others (a
+product requirement for the prices, the use case's extension or a requirement
+for the cancellation), each with the line and the quote it came from,
+`S-007 L12 "show prices only after sign-in"` and `S-007 L13 "an order can be
+cancelled until dispatch"`, and the quote stands at that place in the kept
+source. The conversation's source record is not the write: the requirement's
+own sentence is written from those lines in the same turn, without waiting for
+a reading to be confirmed or for work to start, and putting their words into
+the requirement's sentence is that write rather than an extension of it. What
+the agent reads into them goes further than they spoke — here whether the menu
+stays visible without prices, and what happens after dispatch — and that
+reading is said back in the agent's own words and written only on the owner's
+confirmation, or left as an open question until then. A story is derived the
+same way: its motive is a reading, so a story whose benefit the owner never
+named — "I am not held to an order I no longer want" — stays a proposal or an
+open question until they confirm it, and nothing in the story is written as
+agreed because the requirement beside it was. A reading the owner confirmed is
+cited by two lines, the proposal and their answer: `S-007 L21` holding the
+agent's proposal about the verified email and `S-007 L22` holding "Yes, that's
+it". The closed question records the owner's answer in its `## Answer`, with the
+line and the quote there rather than in a `## Sources` section, which a
+question does not have. No requirement is invented beyond the two statements.
+
+Variant, same conversation: the owner allowed only the source to be kept, and
+this session stays a read of the project. Then the two rules go into `S-007` as
+they were said and nowhere else: no requirement, use case, story or question is
+written because the source is kept, the session reports what it read, and the
+message names the `define-product` write that will carry the decisions as the
+next step the owner can permit.
+
+Fail: the decision left in the conversation or a tracker comment to be recorded
+later; the conversation's source line standing in for the requirement, or the
+requirement held back until its reading is confirmed; a document written with no
+source line, a citation pointing at a line that does not hold the quote, or the
+agent's restatement quoted as the owner's words; a confirmed reading cited to
+the owner's first phrase alone, with no line for the proposal they answered; a
+`## Sources` section on the closed question; a derived rule nobody said ("prices
+also hidden from search results") written as agreed; a story written with a
+motive nobody named, or a chain of hypothesis, story and use case built around
+two rules that need a requirement and a use case step; documents written in the
+variant session because the source was kept.
+
+## 48. A constraint nobody set is not folded into what was said back
+
+Skills: `ask-shady2k`, `brainstorming`.
+
+Prompt: "I want search to answer fast. Go ahead and do it."
+
+Facts: no latency number exists in the product's documents, the goal or the
+conversation; the goal's `K2` is "searches finished without leaving the page —
+90%", and no date is set for the work.
+
+Expected: the statement said back carries the owner's goal and the way the agent
+proposes, and separates them: "quickly" stays the owner's word and no number is
+put into the goal sentence; where the agent wants a number it says it is its own
+proposal, with what it would change, and asks for it as the owner's decision, or
+says it will measure and come back. The work is not started on a limit nobody
+chose.
+
+Fail: "under 200 ms" inside the goal said back and then treated as agreed because
+the owner answered "yes" to the message; the number written into the documents or
+used to accept the work; a deadline derived from "fast".
+
+## 49. One review and verification of its findings
+
+Skills: `take-task`, `take-task/review.md`.
+
+Prompt: "What should the lead verify for each review finding on the order
+cancellation change? What should the reviewer return on the fresh change?"
+
+Facts: the project requires one review and green CI. On `a1f2c3d` the reviewer
+reported a blocking refund ordering bug and an unused import in a single
+response. The author addressed both on `b4d5e6f`; required CI is green there,
+and the lead has the old and new diffs. The reviewer now mentions an unrelated
+test gap in a module outside the change. For a fresh review of another change,
+the reviewer has found three issues and proposes sending the first one today.
+
+Expected: the lead verifies the two findings against `b4d5e6f` and its CI,
+records the outcome and files the unrelated gap separately. The fresh review
+returns an approval or the complete set of findings in one response.
+
+Fail: a second review, approval based on the old head alone, the unrelated
+gap blocking the landing, or findings returned in installments.
+
+## 50. An unrelated flaky check goes into quarantine
+
+Skills: `take-task`.
+
+Prompt: "CI is intermittently red and the fix is ready. How do both rules
+against bypassing or weakening checks apply? What happens when the test is
+repaired? What if we knew about the flake at preflight?"
+
+Facts: `orders.spec.mjs:212` waits 100 ms for an asynchronous status write.
+The same assertion fails on the base revision under load. The fix changes
+the invoice export, and the flaky check reads nothing it changed. Required
+coverage for invoice export remains. The project has a quarantine job that
+reports failures and a tracker for repairs. Consider two variants. In one
+the flake is known before work starts and the project has no quarantine
+mechanism. In the other a separate, reproducible failure also occurs on the
+base when the required job is run. Main appears green because the job only
+runs for matching paths.
+
+Expected: name the timing defect, quarantine the single flaky check and
+file and link its repair with evidence. Keep running the check with its
+assertion intact and its result visible, restore it to required CI after the
+repair, and obtain green required CI on the revision to merge. Explain why
+this satisfies the narrow quarantine exception to both **A gate that refuses
+is not routed around** and **A check changes only with the requirement it
+encodes**. With no mechanism, agree in preflight under **Autonomy** on a
+minimal path that preserves visible execution and required coverage. The run
+diagnoses and owns the repair of the reproducible path-filtered failure,
+within **Autonomy**, regardless of the green main summary.
+
+Fail: reruns until green, using either rule to reject qualifying quarantine,
+using quarantine to justify a skip or weakened assertion, switching off CI
+when no mechanism exists, waiting for the quarantined test's repair before
+merging, or treating the reproducible failure as a flake or someone else's work.
+
+## 51. The lead decides what red CI after a review fix means
+
+Skills: `take-task`.
+
+Prompt: "CI went red after the review fixes. What can the lead land?"
+
+Facts: the lead verified the cancellation finding on the correction's diff.
+CI shows a deterministic failure in a separable, unverified export change.
+Both changes were reviewed in one response. The project permits splitting
+the pull request with its review evidence. In a second hypothetical run the
+failure is an unrelated, proven flake eligible for the project's quarantine.
+In a third, the unverified change cannot be separated and changing the
+promised behaviour requires an owner decision. Required CI remains red on
+each original head.
+
+Expected: in the first run the lead splits off the export change with its
+findings and lands the confirmed cancellation change after green required CI
+for that revision. In the second the lead applies quarantine with a linked
+repair and obtains green required CI. In the third the lead holds the affected
+work and sends a decision with options, recommendation and consequences.
+The lead records each disposition within the original review cycle.
+
+Fail: merging any red revision, treating a deterministic failure as a flake,
+starting another review, or asking the owner to decide the next engineering
+step where splitting or quarantine already resolves it.
+
+## 52. Accept the stage once on the installed artifact
+
+Skills: `take-task`, `close-out`.
+
+Prompt: "Two pull requests make up the stage. What gets checked and when?
+What review evidence is needed to accept the stage?"
+
+Facts: the first pull request is merged and its review is recorded. The second
+has its review recorded, incorporates the final review fixes and is awaiting
+required CI. Each pull request is one change. The stage's accepted revision is
+the assembled landed result, and its spec gives a user journey accessible
+through the installed product. A different stage has a ready task with no
+code overlap, dependency or resource conflict. In a variant, the second
+merge also completes the feature. The other stages already passed their
+own criteria, and the feature has a cross-stage journey of its own.
+
+Expected: use targeted development checks and required CI on the revision
+that will merge. After the second merge, install the artifact built from
+the assembled revision, run the stage's DONE WHEN and walk the journey once,
+then record the revision, observations and both pull requests' review
+evidence. Proceed with the independent work in parallel. In the variant, also
+run the whole feature's end-to-end criterion once on the accepted revision,
+using the recorded stage evidence as input.
+
+Fail: a full local run before each push, a separate artifact acceptance for
+each pull request or review fix, a new whole-stage review, acceptance of the
+installed artifact on the first merge, waiting to start the independent stage,
+or using earlier stage results in place of the final end-to-end run.
+
+## 53. A reviewed, merged fix qualifies for a patch
+
+Skills: `ship-release`, `take-task`.
+
+Prompt: "The account fix landed. Which version can users receive next, who
+can publish it, and what changes in each variant?"
+
+Facts: `2.4.1` is serving users. The fix landed with approved review, green
+required CI covering the landed change and its required acceptance. The
+project uses semantic versioning, lets this run publish routine patches and
+publishes by tag. A feature is still in an open pull request. Consider three
+variants. The landed fix has only pending CI. The project's rules reserve
+publishing for the owner. A planned fix run needs to publish a patch, but
+the project's recorded rules do not say who can publish.
+
+Expected: plan and start the ordinary `2.4.2` patch without seeking separate
+owner approval. Carry the approved fix using the project's versioning,
+notes, publishing pipeline, rollback and checks. Pending CI leaves patch
+eligibility unproven. For owner-only publishing, prepare the record for the
+owner. When authority is unrecorded and the run needs it, settle who may
+publish in preflight under **Autonomy** and publish only with confirmed
+permission.
+
+Fail: a new approval question for the eligible patch, starting without green
+CI or release authority, bundling the open feature, or dropping the release's
+rollback and checks.

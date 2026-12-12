@@ -11,7 +11,16 @@ each costs and postpones. Then recommend one by name.
 
 **Read-only** until the user asks for an action. When they agree to a
 recommended action or ask for one, start that skill yourself and carry their
-words into it; never tell them to run a command and repeat a phrase.
+words into it; never tell them to run a command and repeat a phrase. It starts
+on the yes that agreed it: where the recommendation already said the goal the
+action serves and the way it will take, that yes confirmed those words and they
+are not put back to the owner, by the protocol's [**The goal and the way are
+said back before the work, and a yes answers those words**](references/speaking.md).
+Where it did not say them, or the action would serve a materially different goal
+or take a materially different way, say them back and start on their
+confirmation of that statement. Their yes agreed the action as it was
+recommended, not a narrower or larger version of it read into the agreement,
+and the reading of the project that action needs starts at once under it.
 
 Change no files, tracker items, holds, branches or config, and
 commit nothing. Reading the tracker and running the gate's report are reads.
@@ -29,7 +38,10 @@ Do not make the user pick a mode.
   we", "what are our options"): the full picture of sections 3 and 4.
 - **A progress report** ("a progress report: time, shares, what is done,
   where we stand, what is ahead"; "how is the work going"): the figures
-  section 2's `progress` collects, told as the note below this list says.
+  section 2's `progress` collects and, for each key result the milestone moves,
+  the value read today, the target and where the goal's `Due:` stands, by the
+  protocol's [**A report carries the number and the date, not a
+  status**](references/okr.md), told as the note below this list says.
 - **A report for the team's sync** ("for the standup", "what was done since
   yesterday", "over the weekend"): section 6 instead of the picture.
 - **How well Jev judges here** ("is Jev right", "does it lie"), where the
@@ -200,7 +212,7 @@ the list.
 | product changes are landing — recent commits, open branches — with no run open for them | the run that work should be under: `/take-task` for it, started on the owner's word, so what is landing is reviewed and accepted by a run instead of by whoever dispatched it; say in one line that it moves with no run open |
 | results await merging or acceptance | resume that stage with `/take-task`; do not redo its tasks |
 | accepted work awaits closure | `close-out` with the acceptance record |
-| merged work whose transition is still outstanding — a project that deploys has not released it, a library has not published it | `/ship-release`: version and notes from the accepted work, migrations with their reverse, rollout by environment with the rollback named before each step, at the scale the project is |
+| merged work whose transition is still outstanding — a project that deploys has not released it, a library has not published it | `/ship-release`: version and notes from the accepted work, migrations with their reverse, rollout by environment with the rollback named before each step. Apply **A reviewed fix can go straight to a patch release**. |
 | a released hypothesis whose measure has come due | `define-product` reads the measure against the threshold the hypothesis recorded and writes the result on it; a refuted one reaches the owner as news |
 | the last retrospective is far enough back — the current milestone is ending, or about five features have closed since it in a project that plans no milestones | `refine-practices`: read how the work has gone since then, and put the practices it finds to you as the project's setting for open questions says |
 | all current outcomes accepted | `/to-milestone` |
@@ -250,7 +262,30 @@ leans on the note's words unchecked against the code is not worked yet.
 **A correction he gives is a write, not just a better answer.** When he answers
 the picture with a condition, a refusal or a constraint the record does not
 hold, say what is missing and where it belongs; the write is `to-backlog`'s, by
-the protocol's **A decision the owner gives is kept, not only obeyed**.
+the protocol's **A decision the owner gives is kept, not only obeyed**. A
+decision about the product itself — what a user sees, one step of a journey, a
+limit or a term — belongs to the product's documents and is written by
+`define-product` in the same turn, into the kind it changes with the line and
+the quote it came from, never left as a note on this conversation.
+
+**Keeping the conversation and writing the documents are two permissions.**
+Agreeing that the conversation is kept as a source allows that record and
+nothing beyond it: their lines go into `S-…` as they were said, and no
+requirement, use case, story or open question is written on the strength of
+that consent. What writes those documents is the work that shapes them — a
+`define-product` conversation, a run's preflight, an orientation that is
+defining the product — and the source consent adds the quotation to that write,
+not the authority for it. Where that work stands in this session and the source
+is kept, what they stated goes into the kind it changes, quoted, before anything
+else continues, waiting neither for its
+reading to be confirmed nor for the work to start; the reading alone waits, as
+`define-product` says, and putting their words into the document's established
+form is part of that write, not a reading. Where the session only keeps the
+source — a report of where things stand, a session that is reading the project —
+their words stay in the record, the session stays the read it was, and the
+message names the write
+that will carry the decision as the step the owner can permit next — never the
+record counting as though the kind had already changed.
 
 ## 6. A report for the team's sync
 
@@ -290,7 +325,12 @@ whose transcripts nobody has written up, makes the figure "at least", said so.
   disagreement is the forecast's first sentence, with what each lever would
   cost, by the protocol's **A forecast is checked against the date it
   serves**. Where no date was recorded, the forecast is named as the agent's
-  own and stops there, not read as a promise someone made.
+  own and stops there, not read as a promise someone made. For each key result
+  the work moves, give the number read today, the value that counts as reached
+  and what changed since the report before, said with where the goal's `Due:`
+  stands against the forecast, by the protocol's [**A report carries the number
+  and the date, not a status**](references/okr.md): a date alone does not say
+  whether the goal is arriving.
 - **Delivery:** the four delivery metrics the delivery practice tracks (DORA:
   lead time for changes, deployment frequency, change failure rate, time to
   restore), each said as words, from what the run script computes for the
@@ -352,7 +392,8 @@ assumes one way**, stopping only for decisions that need the owner. It is also
 - `ship-release`: merged, accepted work reaches its users — version and
   notes, migrations with their reverse, rollout by environment with the
   rollback named first; a library publishes, an internal tool may narrow
-  to its merge.
+  to its merge. **A reviewed fix can go straight to a patch release** sets
+  when the transition can start.
 - `handle-incident`: restore first, then the cause through `diagnose-bug`,
   then a blameless review whose actions are filed as work.
 - `check-upkeep`: the pass over what runs the product — dependencies,
