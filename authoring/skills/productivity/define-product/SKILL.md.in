@@ -147,8 +147,7 @@ runs in it as the product's code repository.
   belief is written as a hypothesis with its measure and threshold, and the key
   result names that hypothesis.
 
-Run the product-documents check before keeping them and correct what it
-refuses.
+Read the draft for agreement with the evidence and the project’s chosen forms.
 
 ## 4. Know when it is done
 

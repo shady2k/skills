@@ -75,20 +75,6 @@ test('a run pins the practice it began under, and a resume reads its own record'
   ]) assert.ok(text.includes(norm(need)), `the pin lost: ${need}`);
 });
 
-test('the gate reads one value: the three practices, the retained one when absent, and no rule per practice', () => {
-  const code = read('skills/backlog/setup-shady2k-skills/check.mjs');
-  assert.ok(code.includes("const WAYS_OF_WORKING = ['feature-branch-pr', 'github-flow', 'trunk-based'];"));
-  assert.ok(code.includes("const RETAINED_WAY_OF_WORKING = 'feature-branch-pr';"));
-  assert.ok(code.includes('wayOfWorking: practice === undefined ? RETAINED_WAY_OF_WORKING : practice'));
-  // The value is refused when it names no practice the set describes, and the
-  // refusal names the three: a wrong value must not read as the retained one.
-  assert.ok(/not one of \$\{WAYS_OF_WORKING\.map/.test(code));
-  // Nothing else in the gate branches on the value: a rule per practice would
-  // tie the gate to how a project lands, which is what the design forbids.
-  const uses = code.split('\n').filter((l) => l.includes('waysOfWorking') || l.includes('WAY_OF_WORKING') || l.includes('RETAINED_WAY'));
-  assert.ok(uses.length <= 8, `the value is read in ${uses.length} places, and no rule depends on it`);
-});
-
 // The practice and the config revision a run read are written into the claim
 // record it already posts, and read back from that record on a resume. The
 // record is the run script's, so the round trip is proved with the script: the

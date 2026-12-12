@@ -1,25 +1,16 @@
 {
-  "setupVersion": "0.70.0",
+  "setupVersion": "0.71.0",
   "files": {
-    "check.mjs": "3eead22845c38ef8472504292d9b452adc0c8cbb8b3d00e7d0e8982ce898bae7",
-    "check-commits.mjs": "8f06b6316dbfa6fad57b0c8298204389c0e405ea5973d122da313449c8eb5103",
-    "check-docs.mjs": "93d1fb1d59e194722eeb1bdb9d86401a76016d7a7c9f091779ff7541b540fa13",
-    "check-present.mjs": "8a7665bdc3e7fc03666800cbafd7ec63c4e67992b656757cafa98489ccab5001",
-    "check-product.mjs": "a7cf6bf83a83cb5dd1c2ccb8cd369148e4f0401cb2a72cf16d2994827ec952a2",
-    "document-format.mjs": "6947124f3ffe34b745e52bf0065d12257942d9d705a0b9c7300d403a0f9606e0",
-    "time-format.mjs": "f61f6da6fe6df73145ee7d7fd0d9af15a53e36501e9a11e184e83afdd29da858",
-    "regular-file.mjs": "6646d327ed0c1dec7b5c432b427788815eaae25efbc922b74f1ff0b603af7cae",
-    "argv.mjs": "0d6a93e9cf6bcf07d549bf92ebb8d66e08d05187d1f52b5eb589f88054b18dbb",
-    "integration.md": "e257f2538d788bb44d270774a864d35bebe989563b288fe626d706a2f3033bd5",
-    "model.md": "e87818d3794d6186db0f327cbda4dfef96e43b9356ae753ec9e3a2bcec929865",
-    "documents.md": "df4353ad4ab4a843a90e57cff8821742d6c9ffa73dce6bf36f52e0de199a6bc0",
+    "integration.md": "6a1088c16c55e538625a17fc0f1757a52097bd11ac327ba8e6113ab9751a549b",
+    "model.md": "5e24d02fc42d6e3c2f6a6264bae5a67bf52754f8869f3eb941fc85baac94ffba",
+    "documents.md": "cfe9008a2ed1d553daa8fec15edf073c7b5943ced41eca3a1e66084c4bc2b9cf",
     "templates/architecture.md": "1b17bb8496e1c71f23d13406c387bfd20164afe3fb5ef108577b50ffd92b471d",
     "templates/capability.md": "fbe2b6c7018d9b69d9f6ee707c418e5bae3ae06643278e55dbac0f463e3d3a12",
     "templates/change.md": "77019020ba372ff304fc0de12d17b8deaf223b98fc6af3e718f811fbc352fda5",
     "templates/decision.md": "331dbe64dc281e541a6506a22b1ceafe3323d7bde245e6a6582f7b275c6421ed",
     "templates/design.md": "c258875a8fd685741aa87ad11b7c11255e2acd4b7a3041e9ffdece214668c7a9",
     "templates/exploration.md": "dd97de50107151ef2215d1b441e5d27d027ef462881443d4b7bc752449757745",
-    "templates/milestone.md": "9409dafc168f237e4731630cbe95534dd583bad8edc4a447ad28ccf8cebb150e",
+    "templates/milestone.md": "e70051d8a3cfec236119c27f23ec53796d86faf8aa999e1f5b6ac9e503cdd2f2",
     "templates/practice.md": "950e54c6db8c2897b791de115d88fbf9667c39f3f9ee56e9300e99e40e810386",
     "templates/product/hypothesis.md": "45aa41024ee03b375f1a8dc2fdb01f4753d40b6ea37b047b014eaf0e00cb8bd9",
     "templates/product/open-question.md": "7ca547462bd8e46225f54f8e138c857327a746da8a3f387c78fd399801bda1de",
@@ -33,8 +24,10 @@
     "templates/vision.md": "268221fe7ff9a2350dd91358a967edad78902c5df494d253cd4777fb4f7b99c5"
   },
   "layout": {
-    "tracker-sync.mjs": "dea8aad87f48f8df6a1d73661eb55684c816dd4135e80b511691c7a38be0ee8a",
+    "tracker-sync.mjs": "732221fc0e282f9394dc4cccfb2e69d086a0b194b0a38c117679ac3456294162",
     "trackers/br.mjs": "97d4a3d7e5bdf131ac5aa1a2bfe5434ee5a4a15b6fe4ee786fc0adbf3d91817d",
-    "supervisors/systemd-user/tracker-sync.service": "de25f34f557e1d92b55a86568b17a81297221219f8e7f49dd54586352faf56c2"
+    "supervisors/systemd-user/tracker-sync.service": "de25f34f557e1d92b55a86568b17a81297221219f8e7f49dd54586352faf56c2",
+    "regular-file.mjs": "6646d327ed0c1dec7b5c432b427788815eaae25efbc922b74f1ff0b603af7cae",
+    "argv.mjs": "0d6a93e9cf6bcf07d549bf92ebb8d66e08d05187d1f52b5eb589f88054b18dbb"
   }
 }

@@ -78,7 +78,7 @@ already say. Whichever way the reading goes, it leaves one line on the feature
 before the first stage is created — `Design: <where the design is recorded>`,
 or `Design: tailored past — <the reason the step was not owed>` — the same
 one-line shape as the feature's other facts, so the next run, the reviewer and
-the gate read where the design is instead of asking again.
+the owner read where the design is instead of asking again.
 
 ## 3. Draft
 
@@ -119,9 +119,7 @@ and features run concurrently. Add a dependency only for a real required
 result, conflicting write or exclusive resource, on the affected task — or
 between two stages while the later one is not broken down: it has no task to
 carry the order yet, and the tracker's ready list reads a stage that waits.
-Breaking that stage down moves the order onto its tasks in the same step, and
-the gate refuses an order left on a stage that already has tasks
-(`nonleaf-dependency`). A dependency kept in a comment is one the ready list
+Breaking that stage down moves the order onto its tasks in the same step. A dependency kept in a comment is one the ready list
 never reads.
 
 **The first increment is a walking skeleton.** The first stage whose result a
@@ -138,7 +136,7 @@ internal and a person sees nothing, the skeleton is that path walked by the
 feature's end-to-end check on real input, and the stages after it widen what
 that check covers. It sits beside **Prefactoring first**: what the path cannot
 be built without is prefactoring, cut as its own task inside this stage, or
-carried by the one Preparatory stage the gate allows and followed at once by
+carried by a Preparatory stage and followed at once by
 this one — a preparatory stage is ground moved before the path can run,
 allowed once because the person sees nothing in it, and the stage after it is
 this one. A path built only on fixtures, or one layer finished while the
@@ -178,15 +176,8 @@ layers behind it wait, is the breakdown to re-cut.
 - Parallel tasks have separate write scopes or isolated checkouts, and a named
   coordinator collects and verifies their results.
 
-The gate binds this: `unobservable-first-stage` refuses a breakdown whose stage,
-still open, names none of the feature's places in its DONE WHEN and is not the
-one Preparatory stage placed before the first of them — every stage of the
-breakdown, not the first one alone — and `orphaned-outcome` refuses a milestone
-outcome no stage serves. Both read the feature's `Seen at:` line, a stage's
-`Serves:` line and a `Preparatory:` line with its reason; the `Design:` line is
-read by `started-without-agreement`, which refuses a feature whose work started
-without one. A stage or task names the outcomes it serves, because the forecast
-is computed over the exact task set covering them.
+A stage names the outcome it serves so the forecast uses the set covering
+that outcome. Record where users see the increment or why it is preparatory.
 
 **A wide refactor is the exception.** A mechanical change across the whole
 codebase (a renamed column, a retyped shared symbol) breaks every caller at
@@ -195,7 +186,7 @@ contract** (the protocol's **Levels**): add the new form beside the old; move ca
 each; delete the old form in a last task once nothing uses it.
 
 Stages and tasks each wear exactly one area label. Create stages as the type
-the integration names for them; that is the type the gate checks for a DONE WHEN.
+the integration names for them.
 
 **The project's standing decisions come before the breakdown**, by
 [deciding.md](references/deciding.md)'s **A question is searched for before it
@@ -213,7 +204,7 @@ For a feature that will be run, this presentation is the agreement the run
 starts on, by [speaking.md](references/speaking.md)'s **An approval covers what
 was shown**: what the owner agrees here is the plan — these stages, what each
 makes true, their DONE WHEN and their order — and no caller stands in for them.
-Record it on the feature in their words, with when they gave it, where the gate
+Record it on the feature in their words, with when they gave it, where the team
 reads it; then publish. Where the owner's own decision closes an option the
 breakdown would otherwise have taken (the old mechanism retired inside this
 feature or later), that decision is recorded with it, because the next reader
@@ -233,8 +224,7 @@ analysis**](references/deciding.md).
 ## 5. Publish and prove
 
 Create stages under the feature and tasks under their stages with the tracker's
-verbs. Run the gate. It is done when the gate is clean, every stage and task
-carries the key result it moves from the outcome's own line — or says the link
+verbs. Read back the ready tasks and verify that every stage and task carries the key result it moves from the outcome's own line — or says the link
 is unknown, where the outcome predates the goal and the owner has not named it
 yet — and the ready tasks are
 exactly the first ones you expect. Publish and name what is ready to take:

@@ -42,9 +42,6 @@ to be asked for it. Say instead:
 | implemented | merged into the stage, waiting for the stage to be accepted |
 | the repository's installation is older than the plugin | the project's setup needs updating: skills that change tasks wait until it is |
 | the plugin is older than the repository's installation | your copy of the skills is out of date: update the plugin |
-| gate strength `block-new` | a commit may not add new backlog problems; old ones are listed but do not block |
-| new errors: 0 | the backlog is in order: nothing broken was added |
-| finding budget | how many new bugs and debts the current version takes in before the rest waits for the next |
 | deferred | moved out of the current version, not lost |
 | mutation testing | deliberately breaking changed code to check that the tests notice |
 | stage 2, the second stage | the stage's name, by what it delivers ("the backend keeps command output") |
@@ -194,7 +191,7 @@ outcome, with the inventory of what already does that job, by
 [design.md](design.md)'s **Inventory before options** — and then its **plan**:
 the stages, what each makes true, their DONE WHEN, and the order they run in.
 Each agreement is recorded on the feature item in the owner's words, by **A
-decision the owner gives is kept, not only obeyed**, where the gate reads it —
+decision the owner gives is kept, not only obeyed**, on the work it governs —
 a line each for the direction and the plan, with when it was given and the
 person's own words — because the run that starts on a plan nobody saw is the
 one no step of this set is left to stop. Scope added after an agreement that

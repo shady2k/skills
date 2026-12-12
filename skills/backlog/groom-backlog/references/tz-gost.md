@@ -21,8 +21,7 @@ standard and the contract require. A ТЗ the customer approves becomes a
 contract document: a later change to the requirements it covers is still a
 change record here, and the amendment to the ТЗ (дополнение) is approved the
 same way as the original, by the parties the contract names. Record the
-evidence of that approval with the draft; do not treat the document gate's
-approval as it.
+evidence of that approval with the draft.
 
 **Which standard.** ГОСТ 34.602-2020 («Техническое задание на создание
 автоматизированной системы») for a system that automates an organisation's

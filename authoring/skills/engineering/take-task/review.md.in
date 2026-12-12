@@ -86,3 +86,6 @@ what goes wrong, the fix, and what happens if it is left.
 Return the verdict under [running.md](references/running.md)'s **One review,
 then approval with comments**. Hand the findings and their verification
 evidence to the run lead.
+
+Apply [**The second adaptation stops for diagnosis**](references/running.md)
+before approving a repeated workaround.

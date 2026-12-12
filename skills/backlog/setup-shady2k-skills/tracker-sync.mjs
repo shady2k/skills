@@ -3094,150 +3094,9 @@ async function recordedRevision(opts) {
 
 // ---- connect, status, export, watch ----------------------------------------
 
-/** The record step a checkout's own hook needs, said so a person can put it in a
- * hook this mechanism must not write to itself. */
-const recordLine = (flags, repoRoot, checkout) =>
-  `node ${quote(join(HERE, 'tracker-sync.mjs'))} record --hook --revision "$(git rev-parse HEAD)" --checkout "$(git rev-parse --show-toplevel)" --state ${quote(machineDir(flags, repoRoot))} --recipe ${quote(CURRENT.recipe.path)}`;
-
-/** The line that puts a checkout back on the store's pointer, for the hook that
- * runs when a branch is checked out. A branch from before the move carries its
- * own tracker folder, so checking it out replaces the pointer with a real
- * folder; switching away leaves that folder behind, and a tracker started there
- * would be a second one. This relinks it, and it says so when it cannot. */
-const relinkLine = (flags, repoRoot) =>
-  `node ${quote(join(HERE, 'tracker-sync.mjs'))} relink --checkout "$(git rev-parse --show-toplevel)" --state ${quote(machineDir(flags, repoRoot))} --recipe ${quote(CURRENT.recipe.path)}`;
-
-const HOOK_MARKS = {
-  'post-commit': '# shady2k tracker-sync record: this line records the revision this hook just cut or landed',
-  'post-merge': '# shady2k tracker-sync record: this line records the revision this hook just cut or landed',
-  'post-checkout': '# shady2k tracker-sync relink: this line puts a checkout back on the store when a branch left a folder there',
-};
-
-/** Where a checkout's hooks are, the line each one needs, and whether that
- * folder is the repository's own (core.hooksPath inside the tree), where a
- * machine's absolute paths must never be written. Asked with plain git, never
- * through the mechanism's own core.hooksPath override: that override would make
- * git report the mechanism's empty directory instead of the project's hooks. */
-async function hookPlan(checkout) {
-  const flags = CURRENT.flags; const repoRoot = CURRENT.repoRoot;
-  const hp = await run('git', ['-C', checkout, 'rev-parse', '--git-path', 'hooks'], {});
-  if (hp.code !== 0) die(1, `could not find the hooks directory of ${checkout}: ${text(hp)}`);
-  const dir = resolve(checkout, hp.stdout.trim());
-  const cfg = await run('git', ['-C', checkout, 'config', '--get', 'core.hooksPath'], {});
-  const inRepo = cfg.code === 0 && cfg.stdout.trim() !== '' ? await hooksInsideRepository(checkout, dir) : false;
-  const files = {
-    'post-commit': `${recordLine(flags, repoRoot, checkout)} >/dev/null 2>&1 || true\n`,
-    'post-merge': `${recordLine(flags, repoRoot, checkout)} >/dev/null 2>&1 || true\n`,
-    'post-checkout': `${relinkLine(flags, repoRoot)} || true\n`,
-  };
-  const wanted = Object.keys(HOOK_MARKS).map((name) => {
-    const file = join(dir, name);
-    // A hook that is not a regular file is refused like one without the marker:
-    // opening a named pipe there would block the connect for ever.
-    // The bytes are kept beside the decoded text: an upgrade of an older
-    // generated command splices bytes, because a hook may carry comments or
-    // commands that are not valid UTF-8 and a decode-and-rewrite would replace them.
-    const bytes = existsSync(file) && notRegularFile(file) === null ? readFileSync(file) : null;
-    const text = bytes === null ? null : bytes.toString('utf8');
-    return { name, file, line: files[name], mark: `${HOOK_MARKS[name]}\n`, bytes, text, present: text !== null && text.includes(HOOK_MARKS[name]) };
-  });
-  return { dir, inRepo, wanted, missing: wanted.filter((h) => !h.present) };
-}
-
-/** Whether this hooks folder is inside the checkout's working tree. Git's own
- * hooks folder is <git dir>/hooks and is not the repository's file; a folder the
- * project configured with core.hooksPath that lies in the tree is. */
-async function hooksInsideRepository(checkout, dir) {
-  const top = await run('git', ['-C', checkout, 'rev-parse', '--show-toplevel'], {});
-  if (top.code !== 0) return false;
-  const inside = (p, root) => p === root || p.startsWith(root.endsWith('/') ? root : `${root}/`);
-  dir=canonicalPath(dir);
-  if (!inside(dir, canonicalPath(resolve(top.stdout.trim())))) return false;
-  // Git's own metadata directory is not the repository's tracked files:
-  // `core.hooksPath` naming it (`.git/hooks`) is the folder git uses by default,
-  // nothing there is committed, and refusing it would take away a configuration
-  // that worked before this check existed. The common directory is asked too, so a
-  // linked worktree's hooks (which live in the main repository's git directory)
-  // are recognised as git's own.
-  for (const what of ['--git-dir', '--git-common-dir']) {
-    const g = await run('git', ['-C', checkout, 'rev-parse', what], {});
-    if (g.code === 0 && g.stdout.trim() && inside(dir, canonicalPath(resolve(checkout, g.stdout.trim())))) return false;
-  }
-  return true;
-}
-
-async function installHooks(checkout) {
-  const plan = await hookPlan(checkout);
-  mkdirSync(plan.dir, { recursive: true });
-  for (const h of plan.wanted) {
-    const { file: f, mark, line } = h;
-    let upgraded = null;
-    if (h.present) {
-      // A hook that already carries the marker is normally left alone. The one
-      // exception is the exact command an older release generated, installed
-      // before `record --hook` existed: the marker says that line is ours, so
-      // rerunning setup can bring it up to date. A marker alone never grants
-      // ownership of code: only the exact old line, immediately after its own
-      // marker, is replaced, and every other byte is kept.
-      // A hooks folder inside the tree is the project's own files, and
-      // post-checkout carries the relink line, which never changed.
-      if (plan.inRepo || h.name === 'post-checkout') continue;
-      // Matched and spliced as bytes, never as decoded shell text: a comment or
-      // another command in the same hook may hold bytes that are not valid UTF-8,
-      // and only the generated line may change.
-      const legacy = Buffer.from(mark + line.replace(' record --hook --revision ', ' record --revision ').trimEnd());
-      const replacement = Buffer.from(mark + line.trimEnd());
-      const parts = [];
-      let copied = 0;
-      let at = h.bytes.indexOf(legacy);
-      while (at !== -1) {
-        const end = at + legacy.length;
-        // Whole lines only: the same text inside a longer command is not a
-        // generated line, and is not ours to change.
-        if ((at === 0 || h.bytes[at - 1] === 10) && (end === h.bytes.length || h.bytes[end] === 10)) {
-          parts.push(h.bytes.subarray(copied, at), replacement);
-          copied = end;
-        }
-        at = h.bytes.indexOf(legacy, end);
-      }
-      if (!parts.length) continue;
-      // A machine hook can be a symlink into the project's tracked files even
-      // when its folder is git metadata: the file itself is resolved, and a
-      // tracked target is never rewritten.
-      if (await hooksInsideRepository(checkout, f)) continue;
-      parts.push(h.bytes.subarray(copied));
-      upgraded = Buffer.concat(parts);
-    }
-    if (h.text !== null) {
-      // A hook that is not a POSIX shell script cannot carry this line: shell
-      // appended to another language is a syntax error that stops every commit.
-      const shebang = (h.text.split('\n')[0] || '').trim();
-      if (shebang.startsWith('#!') && !/\/(sh|bash|dash|zsh|ksh)\b/.test(shebang)) {
-        die(1, `${f} is not a shell hook (${shebang}): tracker-sync will not append shell to it. Call the step from that hook yourself: ${line.trim()}`);
-      }
-      if (upgraded !== null) {
-        writeFileSync(f, upgraded);
-        say(`tracker-sync: upgraded the generated ${h.name} record step in ${f}`);
-        continue;
-      }
-      // A hook that ends in `exit 0` would end before an appended step runs, so
-      // the step goes in front of that line, and the project's own hook is kept.
-      const tail = h.text.match(/\n[ \t]*exit[ \t]+0[ \t]*\n?[ \t]*$/);
-      writeFileSync(f, tail && tail.index !== undefined
-        ? `${h.text.slice(0, tail.index)}\n${mark}${line}${h.text.slice(tail.index).replace(/^\n/, '')}`
-        : `${h.text.replace(/\n*$/, '\n')}${mark}${line}`);
-      say(`tracker-sync: composed the ${h.name} step onto the existing ${f}${tail ? ' (before its own exit 0)' : ''}`);
-    } else {
-      writeFileSync(f, `#!/bin/sh\n${mark}${line}`);
-      say(`tracker-sync: installed ${f}`);
-    }
-    await run('chmod', ['755', f], {});
-  }
-}
-
 /** Put a checkout back on the store's pointer, and say so only when it moves.
  *
- * This is what the post-checkout hook runs. A branch that predates the move
+ * Run this explicitly when a checkout needs repair. A branch that predates the move
  * tracks its own tracker folder, so checking it out replaces the pointer with a
  * real folder; switching away leaves that folder behind, and a tracker started
  * there would be a second tracker beside the machine's store. Whether such a
@@ -3283,22 +3142,6 @@ async function connectRun(flags) {
     if (isRepo.code !== 0) missing.push(`${c} is not a git repository`);
   }
   if (missing.length) die(2, `connect cannot start: ${missing.join('; ')}`);
-  // A hooks folder inside the repository must never take this machine's own
-  // state path: the record line names an absolute state directory and the
-  // recipe's own path, and it would be committed for every machine's checkout to
-  // read. Asked before anything is written, and refused with the line that fixes
-  // it, which the project puts in its own hook. A hook that already carries the
-  // step is left alone: nothing is written there, so nothing is refused.
-  for (const c of unique) {
-    const plan = await hookPlan(c);
-    if (!plan.inRepo || !plan.missing.length) continue;
-    // Every missing hook is printed whole - the marker line and the command - so
-    // the project can paste it into its own hook and rerun connect: the check reads
-    // the marker, so a command without it would be refused again and the recovery
-    // the message recommends would never complete.
-    const add = plan.missing.map((h) => `  ${h.name}:\n    ${h.mark.trim()}\n    ${h.line.trim()}`).join('\n');
-    die(1, `the hooks folder ${plan.dir} of ${c} is inside the repository (core.hooksPath names a folder in the tree), so these steps would commit this machine's own paths - its state directory ${machineDir(CURRENT.flags, repoRoot)} and the recipe ${CURRENT.recipe.path} - into every checkout of every machine. Nothing was written. Put them in the project's own hooks there yourself, marker line and command together, or point core.hooksPath at a folder outside the working tree and rerun connect:\n${add}`);
-  }
   const remoteNamed = await hasOrigin(repoRoot);
   if (!flags.offline && remoteNamed) {
     // Reachability is whether the remote answers at all. `--exit-code` makes git
@@ -3377,7 +3220,7 @@ async function connectRun(flags) {
     // The ordinal is taken HERE, locally, and published last: nothing between this
     // commit and the push asks the remote for it, because nothing between them is
     // a push or a merge, and a push that fails must never leave the checkout
-    // without its pointer, its hooks and its config (#62).
+    // without its pointer and its config (#62).
     let ordinalOid = null;
     if (CURRENT.recipe.ordinal) {
       await recipeOk('ordinal', { machine: quote(machineName) });
@@ -3406,7 +3249,6 @@ async function connectRun(flags) {
         die(1, `${c} reaches ${CURRENT.store} only through a variable and no launcher file was named: pass --launcher-file <file> (or put the checkout's pointer in place) so the checkout is pointed where its agents start, not in an agent's memory`);
       says.push({ checkout: c, variableOnly });
       say(`tracker-sync: ${c} reaches ${CURRENT.store}${variableOnly ? ' (through the variable the launcher carries)' : ' through its own pointer'}`);
-      await installHooks(c);
     }
     // An installation that ran an older mechanism keeps what that version left:
     // dead candidates and their worktree registrations, a whole copy of the state
@@ -3429,7 +3271,7 @@ async function connectRun(flags) {
     });
     say(`tracker-sync: connected ${unique.length} checkout(s) to ${CURRENT.store} on ${CURRENT.ref} (mechanism ${VERSION})`);
     // Only now the writes that leave this machine, and only after every local step
-    // above: whether a checkout has its pointer, its hooks and its config never
+    // above: whether a checkout has its pointer and its config never
     // depends on a push (#62).
     const leaving = [];
     if (ordinalOid) leaving.push([`this machine is named in the store's machine ordinals`, ordinalOid]);

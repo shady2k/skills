@@ -1,19 +1,15 @@
-# Code-owner review for milestones and checks
+# Code-owner review for executable barriers
 
-Projects can require a named owner's approval on milestone and check
-changes while leaving ordinary pull requests subject to the project's
-existing checks. Use the host's branch protection and a versioned
+Require a named owner’s approval for changes to executable barriers. Use the host's branch protection and a versioned
 `CODEOWNERS` file. Confirm which branch to protect and the owner's own
 login on each host before installing. Use an eligible account with write
 access to the repository. Replace every `@OWNER` in the template with that
 host's confirmed login.
 
-These templates cover the standard milestone and gate directories, including
-the entire `.githooks/backlog-gate/config.json` file and its `currentMilestone`
-field. If the integration uses other paths for charters, gate code or config,
-include those paths in the agreed rules too. Keep ownership for unrelated
-paths. Before moving any policy file, check which file the host reads and
-preserve its effective rules.
+Use the project’s actual rule and fixture paths in place of `checks/`.
+Cover executable behavioural invariants, the fork allowlist where relevant,
+the host’s CI configuration and every recognized ownership-file location.
+Verify each effective pattern and preserve unrelated ownership rules.
 
 ## GitHub
 
@@ -23,8 +19,11 @@ cover nested files. Put these rules after any overlapping patterns so that
 the agreed owner is the only approver for these paths.
 
 ```text
-/docs/milestones/        @OWNER
-/.githooks/backlog-gate/ @OWNER
+/checks/                 @OWNER
+/invariants/             @OWNER
+/fork-allowlist          @OWNER
+/CODEOWNERS              @OWNER
+/docs/CODEOWNERS         @OWNER
 /.github/CODEOWNERS      @OWNER
 /.github/workflows/      @OWNER
 ```
@@ -50,8 +49,9 @@ root-relative changed paths. Here `[.]` matches a literal dot and
 `(?s)` lets the recursive suffix match any character in a filename.
 
 ```text
-(?s)docs/milestones/.+          @OWNER
-(?s)[.]githooks/backlog-gate/.+ @OWNER
+(?s)checks/.+                  @OWNER
+(?s)invariants/.+              @OWNER
+fork-allowlist                 @OWNER
 CODEOWNERS                     @OWNER
 docs/CODEOWNERS                @OWNER
 [.]gitea/CODEOWNERS            @OWNER
@@ -78,7 +78,7 @@ reviewed by the owner and confirm the active rules on that branch. Apply
 server settings only with the project's authorization. In a test repository
 or on an agreed test branch carrying the rules, confirm that an ordinary
 change needs no owner approval and that a protected change needs it. Include
-a nested charter, a gate config edit, a deletion and a rename out of a
+a nested fixture, an invariant edit, a deletion and a rename out of a
 protected directory, plus the policy file itself. Verify that the owner's
 approval satisfies the requirement and that revoking it blocks the merge.
 Confirm that the bot cannot update the protected branch directly. Record any

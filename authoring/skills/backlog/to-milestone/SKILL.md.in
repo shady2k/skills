@@ -1,13 +1,12 @@
 ---
 name: to-milestone
-description: "Turn the vision and the business requirements into the next milestone's charter: the outcomes in it, what is out, and a budget for findings. Use when the user asks to plan or change the milestone, or agrees to a proposed change; never start it unprompted."
+description: "Turn the vision and the business requirements into the next milestone's charter: the outcomes in it and what is out. Use when the user asks to plan or change the milestone, or agrees to a proposed change; never start it unprompted."
 ---
 
 # To milestone
 
-A spec says how. A **charter** says what the milestone is for, what is out,
-and how many unplanned findings it can take. It is short and written once per
-milestone. The gate measures the horizon and the finding budget against it.
+A **charter** says what the milestone delivers and what is out. Keep one
+short charter per milestone.
 
 {{include:backlog-prerequisite-protocol-contents}}
 
@@ -15,14 +14,14 @@ milestone. The gate measures the horizon and the finding budget against it.
 
 ## 0. Which milestone is this?
 
-Read `currentMilestone` from the gate config.
+Read `currentMilestone` from the project config.
 
 - **Null, nothing live:** a new project's first milestone, its MVP, by the
   protocol's [**Starting from nothing**](references/starting.md): the outcomes
   are the vision's key journeys it carries end to end, plus the walking
   skeleton, and the owner makes the cut. Nothing ends, so skip carryover.
 - **Null, issues live:** stop and ask the user to run `/groom-backlog` first.
-  A charter over an undeclared slice leaves unrelated work live and the gate red.
+
 - **Set, no charter file:** the running milestone, declared by setup or
   grooming. Nothing ends: skip carryover and defer nothing.
 - **Set, charter file exists, and this is the running milestone:** its charter
@@ -42,7 +41,7 @@ Read `currentMilestone` from the gate config.
 ## 1. Read before asking
 
 Read the vision, the previous charter and the ending milestone's state: which
-outcomes are done and how many findings it took against its budget. Read the
+outcomes are done. Read the
 project's goal with them, by the protocol's [**A project's goal is its key
 results, and every piece of work names the one it moves**](references/okr.md):
 the objective, its two or three key results and the date the period closes, and
@@ -71,7 +70,7 @@ whom, at what cost, risk and time, by the protocol's [**A time told to the owner
 is measured, and a dispute is answered with its basis**](references/running.md),
 and the assumptions it rests on. For each
 meaningful choice say why it is recommended and what changing it would do; the
-draft's choices — the outcomes, the finding budget, the target date — stand on
+draft's choices — the outcomes and the target date — stand on
 the state of the practice for each, by the protocol's [**A proposal starts
 from the state of the practice**](references/deciding.md).
 The user approves it as a whole or changes named items. Ask separately, one at
@@ -100,11 +99,8 @@ The draft covers:
    outcome that moves none of the period's key results is a scope decision for
    the owner, put with what it would postpone, and not a slice to plan quietly.
    Each outcome
-   names in a `Serves:` line the vision journeys and principles it serves
-   (`unserved-outcome`); charter acceptance carries the judgement record of
-   a different model (`missing-judgement`), each of its entries an id the
-   vision declares and a passage copied out of the charter (`unknown-vision-id`,
-   `unfound-quote`). Where the
+   names in a `Serves:` line the vision journeys and principles it serves. A different model can review the charter against those journeys
+   and quote the relevant passage. Where the
    project keeps hypotheses, each signal is tied to the hypothesis whose
    measure will read it, and the release that carries the outcome records
    which hypotheses now wait on their measures.
@@ -116,11 +112,7 @@ The draft covers:
    their `Moves:` line against the new period's key results, because a number
    from the closed period named that period's measurement, by
    [okr.md](references/okr.md)'s **A key result's id belongs to its period**.
-5. **The finding budget**: how many bugs and debts found along the way this
-   milestone absorbs before something must leave. Recommend it from the ending
-   milestone's count and the agreed scope, as the protocol's findings lane
-   counts it. Raising it admits more unplanned work and can delay delivery; keeping it means deferring or trading off when it is reached.
-6. **The date it promises**, where there is one. The goal's `Due:` bounds the
+5. **The date it promises**, where there is one. The goal's `Due:` bounds the
    plan and is never copied as the milestone's own date, by [okr.md](references/okr.md)'s
    **The goal's date bounds the plan; it is not the milestone's promise**: a plan
    whose forecast passes it says which key result it leaves for that date and
@@ -131,7 +123,7 @@ The draft covers:
    invented where the owner has none, and none is owed where the goal already
    has a date: the run's forecast stays the agent's own, checked against the
    date it serves.
-7. **The next milestone**, as feature titles only.
+6. **The next milestone**, as feature titles only.
 
 ## 3. Write it
 
@@ -140,12 +132,10 @@ Write only after the owner's explicit yes to the summary, by the protocol's
 it the charter is kept as a draft and the vision and charter are not accepted.
 
 - Give each outcome a stable id in the charter, one line each (`O1: <the
-  outcome>`), which a stage names in its `Serves:` line: `orphaned-outcome`
-  refuses an outcome no stage serves. Its `Moves:` line names the key results it
+  outcome>`), which a stage names in its `Serves:` line. Its `Moves:` line names the key results it
   advances, from the goal the charter serves.
 - The charter at `<charters directory>/<milestone label>.md`: name, date,
-  outcomes with their checks, out, carried over, the finding-budget decision
-  with a pointer to its value in config, the target date with who set it and
+  outcomes with their checks, out, carried over, the target date with who set it and
   why, where there is one, and the next milestone's titles.
 - One feature issue per outcome. **Search first**: adopt an existing feature,
   live or deferred by the previous charter, by undeferring it and giving it the
@@ -153,17 +143,16 @@ it the charter is kept as a draft and the vision and charter are not accepted.
   integration's feature type, with one area label and a body ending in
   `## DONE WHEN` that names observable behaviour. Create the next milestone's
   features **deferred**, under their own label.
-- In the gate config: `currentMilestone`, `milestoneLabels`, `findingBudget`.
+- In the project config: `currentMilestone` and `milestoneLabels`.
 - When a milestone ends, defer everything still open under it that was not
   carried over.
 
 ## 4. Prove it
 
-Run the gate. It is done when the gate is clean, every outcome has exactly one
+Verify that every outcome has exactly one
 feature issue with the milestone's label, every outcome names the key results it
 moves — read as unknown only where the project has no goal yet — the slice
 moves at least one of the period's, and nothing outside the milestone is live. Publish, then tell the owner that `take-task` picks the route for an
 outcome by name, or `to-spec` does design alone. Do not impose an order on
-independent outcomes. For a new product, run the product document check before
-recommending implementation; its first feature also needs the feature check.
+independent outcomes.
 A charter does not approve a whole-system design or every roadmap idea.

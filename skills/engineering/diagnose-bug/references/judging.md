@@ -6,7 +6,7 @@ When the agent may hand a batch of judgements to Jev, a fast decision model
 that answers questions from answers it is given, and how its answers are used.
 
 **A project's text goes to Jev only with that project's consent.** Setup asks
-each project whether it may be used, and records the answer in the gate
+each project whether it may be used, and records the answer in the project
 config; a key on the machine permits nothing by itself. Where the key is, is
 the machine's, kept outside the project, since a committed place to read it
 from could be edited to run anything on whoever reads it.

@@ -86,7 +86,7 @@ serves. What it never does is reach the front of the queue by being interesting,
 urgent in the agent's own reading, or cheap. The exceptions stay the protocol's
 own, and each names what it protects: a repair a landing waits on and upkeep of
 the installation are charged to the work they serve, and a fault that costs a
-person something now is a finding whatever budget is left — its urgency is
+person something now is a finding regardless of its milestone — its urgency is
 **A finding that does not fit is decided, not parked**'s, the cost of waiting
 said first and the owner choosing what it displaces or what risk they accept. A
 key result nobody can name does not decide that for them.

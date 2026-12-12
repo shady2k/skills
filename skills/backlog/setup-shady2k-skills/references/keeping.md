@@ -8,11 +8,10 @@ ends and a commitment starts, and the lessons that outlive the work.
 **Tracked work.** Before implementing or changing the repository, find or file
 the task. Every commit names one or more existing leaf tasks by the project's
 convention, including research, documentation, prototypes and setup; initial
-setup files its own task before any gate exists. Read-only discussion needs no
+setup files its own task during installation. Read-only discussion needs no
 issue until it produces work to keep. Where the project has no backlog
 integration yet, work stays read-only or in scratch space, and keeping files or
-commits waits for setup, which the user is asked to run. The commit check
-verifies links; a clean backlog does not.
+commits waits for setup, which the user is asked to run. Record the task’s result where the integration says it is kept.
 
 **Nothing of value stays only in this session.** A conversation is the one
 place work cannot be recovered from: its files are uncommitted, what it found
@@ -30,8 +29,7 @@ none of it said has lost the work, whatever stopped it.
 **Exploration is not admission.** Discussion, imagination and read-only
 research may end with no result, task or document. A hypothesis is not an
 approved requirement, a scratch experiment does not authorize production use,
-and interest in an idea is not a start of work. Product and feature gates start
-at the commitment to keep an implementation, not at thinking.
+and interest in an idea is not a start of work.
 
 **A lesson that outlives the work is kept where every agent reads.** This is
 the lessons-learned half of a retrospective. A trap met in this work that would
@@ -50,7 +48,7 @@ features is a fault of how we work, and it is answered at the strongest point
 that can hold it: the cause removed (a backlog item), else a check that catches
 the class, else a written practice. A practice is a record of its own, one file
 per practice under `docs/practices/`, with its template (`templates/practice.md`)
-and its check (`check-product.mjs`): `# PRA-NNN — <title>`, then `Status:` active
+and this form: `# PRA-NNN — <title>`, then `Status:` active
 or retired, `Since`, and `Evidence` — where the class was seen — then the
 sections Class, Mechanism (why the action looked reasonable to the agent that
 took it), Practice, and How we will know. A practice is never written as its

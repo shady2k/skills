@@ -50,11 +50,8 @@ code without you and report in plain words. They work with Claude Code, Codex, P
   gives the product's picture, progress, what is stuck and the ways forward with
   their consequences, with one recommendation. It changes nothing, and it also
   writes your standup.
-- **A backlog that stays a queue.** Checks, not good intentions: a commit
-  without its task, or a change that breaks the backlog, is rejected before it
-  lands. A bug you mention is filed at once but does not jump the queue: each
-  version has a budget for new bugs, and anything beyond it waits for your
-  decision, never the agent's.
+- **The tracker keeps work visible.** The agent files findings and brings
+  scope changes to you. Product checks govern delivery.
 - **Decisions, not documents.** You are never asked to read a spec to approve
   it. A question comes already worked: what was looked at, the options with
   their cost, the agent's recommendation and the strongest case against it, in
@@ -80,10 +77,7 @@ code without you and report in plain words. They work with Claude Code, Codex, P
   Kit or OpenSpec documents are mapped in place. Setup proves every check really
   fires before it calls the installation done.
 
-**What it does not promise.** A green backlog is not evidence that the code
-works. The checks enforce the backlog's shape, commit links and the document
-lifecycle; they do not prove behaviour, truthful test evidence or that the
-right scope was chosen. That is what review and your acceptance are for.
+Executable checks complement review and a walk through the user scenario.
 
 ## Who it is for
 
@@ -94,14 +88,12 @@ not the keystrokes:
   to build and what counts as working, and want whole features built while you
   do something else, not a pair programmer to steer line by line.
 - **A small team sharing one repository and tracker.** Setup asks whether the
-  process is for you alone or for everyone; the checks then hold every
-  contributor, human or agent, to the same queue and commit links.
+  workflow is for you alone or for everyone.
 - **A project that lives for months.** The set pays off where a backlog,
   specs and decisions pile up: it keeps the queue usable, the documents true
   to the code and the reasons for decisions findable.
 - **An existing project with a neglected tracker.** Setup tidies the queue
-  with you step by step and reversibly, and the checks keep it from rotting
-  again.
+  with you step by step and reversibly.
 - **Several agents or machines at once.** Everything agreed lives in the
   repository and the tracker, so a Claude Code session, a Codex worker and an
   omp pane on another machine read the same state.
@@ -119,16 +111,8 @@ time figures measured on your own project.
 - **Work you want to drive step by step.** The set is built for handing a
   feature over and accepting the result. If you prefer to watch and approve
   every edit, its preflight, stages and reports are overhead.
-- **A team with a heavyweight process it must keep.** It fits beside your
-  tracker, but it brings its own rules (milestones with a bug budget, commits
-  that name their task, specs kept by capability). Where a mandated process
-  already governs those, the two will fight.
-- **Proof that the code is correct.** The checks enforce the shape of the
-  backlog, commit links and the document lifecycle. They do not prove the
-  behaviour; review and your acceptance do.
-- **A project with no git repository or no way to run its checks.** The gate,
-  hooks and CI checks need git and Node.js; without them the set is only
-  instructions.
+- **A team with a mandated workflow.** Keep its established tracker and
+  document practices where they already cover the same work.
 
 ## Quick start
 
@@ -218,7 +202,7 @@ work up.
 | **Start from nothing** (an empty folder) | pick where to look, choose the idea, tell the key journeys of your users | generate and challenge ideas, check the market and the domain; nothing is written yet | `brainstorming`, `define-product`, `to-research`, `to-prototype` | a few conversations |
 | **Keep it** | agree to create the repository and the tracker | create them, connect the checks, write down the vision | `setup-shady2k-skills` | once, under an hour for an empty project |
 | **Or join an existing project** | agree what is current, what waits and what was abandoned | read the code, the tracker and the history; clean up the queue reversibly | `setup-shady2k-skills`, `groom-backlog` | once, from half an hour to a few sessions for a neglected backlog |
-| **Agree the next version** (the first one is the MVP) | accept or change the outcomes, the key results they move, what is out, and how many new bugs it may absorb; cut the MVP | propose the charter from the vision and what is done, each outcome saying which key result it advances | `to-milestone` | one conversation per version |
+| **Agree the next version** (the first one is the MVP) | accept or change the outcomes, the key results they move, and what is out; cut the MVP | propose the charter from the vision and what is done, each outcome saying which key result it advances | `to-milestone` | one conversation per version |
 | **Decide the architecture** | choose between options shown with their consequences | show the parts, the options and what each costs; record the decisions | `brainstorming`, `model-domain` | when a hard-to-reverse choice comes up |
 | **Plan a feature** | settle the behaviour and the open decisions; answer the preflight once | write the spec with checkable scenarios, decide how the system will do it where the shape changes, split it into stages and tasks, collect every decision the run will need into one list with recommendations and a time estimate | `to-spec`, `to-design`, `to-stages`, `take-task` | an evening conversation |
 | **The run** | nothing; you are away | build the whole feature on its own branch with parallel workers, tests first where agreed, independent review (by another model where one is available), resolve red checks and quarantine unrelated flakes with a repair task; stop only for a real fork (architecture, expensive mistakes, behaviour beyond the spec) and reach you with a ready decision | `take-task`, `diagnose-bug` | only if a fork comes up |
@@ -251,23 +235,14 @@ for the full picture. Skip it only when you already know the exact task
 
 ### Bugs, ideas and interruptions
 
-A bug you mention is filed at once in the right place and does not jump the
-queue: the current version has a budget for new bugs, and anything beyond it
-waits for your decision, never for the agent's. A bug found mid-run that blocks
-the merge is fixed by the run itself. An idea you want kept goes to a separate
-lane with a review date, not into the work; one only discussed stays in the
-conversation. If you start talking while a run is going, the
-run does not stop: your conversation happens in a separate session, and what it
-decides is written where the run will read it.
+Report a bug and the agent files it promptly. You decide priority or scope
+changes. The run fixes defects that block its own landing.
 
 ### What you no longer do
 
 You do not create branches or name them, merge a pull request for every change
 of plan, re-explain the context to a new session, remember issue numbers, chase
-a stuck agent, or keep a document in step with the code by hand. Checks, not
-good intentions, keep the tracker honest: a commit without its task or a change
-that breaks the backlog is rejected before it lands, and once the document
-check is installed, so is a feature whose spec is not ready.
+a stuck agent, or keep a document in step with the code by hand.
 
 ## Skills
 
@@ -282,11 +257,11 @@ In Claude Code the plugin prefixes them: `/shady2k-skills:ask-shady2k`.
 
 | skill | what it does | when to use it |
 | --- | --- | --- |
-| [ask-shady2k](skills/backlog/ask-shady2k/SKILL.md) | Reads the project and tells you where it stands, how far it has come, what is stuck and which ways forward exist, with one recommendation and each way's time measured with its basis; or, for the team's daily sync, what was done over a period, what got in the way, the questions for others and whether the work fits by a date, the progress and the sync report giving each key result's value today against the value that counts as reached, what changed and where the goal's date stands rather than a status. It sends a change of the system's shape through a recorded design before a breakdown, and recommends stages that begin with the thin path on real input. When you agree to an action it recommends, that yes answers the goal and the way the recommendation already stated, and they are not put to you a second time; the sentence is said back only where the recommendation carried neither or the action would take a different goal or way, and then it starts on your confirmation of that sentence, so your yes never widens or narrows what was shown. A decision you give about the product itself is written into the product's documents as it is taken, with the line and quote it came from, while only the reading you have not confirmed waits — keeping the conversation as a source allows that record alone, not the write into the documents, so a session that only keeps the record names that write as the next step instead. Product changes landing with no run open for them — recent commits, open branches — are said in one line, with the run they should be under as the recommendation; it changes nothing. Its routes cover an eligible patch release for a merged fix. | At the start of a session, after a break, in an unfamiliar project, whenever you are unsure what comes next, before a standup. |
-| [setup-shady2k-skills](skills/backlog/setup-shady2k-skills/SKILL.md) | Connects the project's tracker — one copy per machine, outside the code branches and in step with every machine, with the synchronization that keeps it so installed and started — cleans its queue with you, proposes settings as one profile, proves the checks work and, in a product repository, writes the product's kinds registry, with the kinds' link declarations. Rerunning it after 0.49.0 rewrites the judgement records a live charter or an admitted change carries, in your presence, and exports the journeys of your vision so a judgement can name them. Rerunning it for 0.131.0 records where a feature's agreement with you is written, and lists the features already under way once, with your agreement, so the rule judges only what starts after that. Rerunning it for 0.133.0 upgrades the recording hooks it installed in your checkouts without touching your own hook commands, and for 0.134.0 keeps a failed recording honest: a recording that timed out at commit time is redone with exactly the state the tracker had at that commit — a change made seconds before it included — and, when that state cannot be proved, refused with the ways out named. Rerunning it for 0.135.0 connects a clone that can read the tracker's remote and cannot push to it — it keeps its hooks, its pointer and its reads, and is told once that it cannot publish — and stops connect, naming the ref and the failed fetch, instead of presenting an empty store when the remote's store could not be fetched. Rerunning it for 0.136.0 makes a commit on a large tracker cost what the commit changed: hundreds of recordings no longer make it read every recorded state, so it stays fast and small instead of taking minutes and over a gigabyte, and stopping the sync no longer reports that the store's history was rewritten. Rerunning it for 0.137.0 stops a merge that would pass two recordings of one revision when a commit one of them names is not in the store, naming that commit instead of keeping one side's recording, and still merges a recording whose commit is here and holds no state file. Rerunning it for 0.139.0 makes the gate refuse a breakdown whose stage still open ends nowhere you can open, and a feature whose work started with no line saying where its design is recorded, or that this change needed none; it writes that line where the design is already recorded and lists, with your agreement, the features already under way that cannot honestly acquire it. Rerunning it for 0.141.0 asks once how your work should reach your main line — who merges it, when a change becomes visible, what a demo can show — with one recommendation and the facts it rests on, records your answer with the values it derives, and says in one line where one of your own rules stops part of a practice while changing no protection, hook or queue setting; a project that keeps what it does today answers once and its runs do not change. Rerunning it for 0.144.0 asks once for the project's target architecture — the principles of how the system is to work, each with what one does because of it and the decision that established it — showing a draft taken from your decisions, the vision and the code, and does not finish until you confirm it, correct it by name, or answer that there are no principles. When requested, configures code-owner review for milestone and gate changes on GitHub or Gitea. | Once per project, and again when a skill says the installation is out of date. |
-| [to-milestone](skills/backlog/to-milestone/SKILL.md) | Agrees what the next version delivers, what is left out and how many new bugs it can absorb. Every outcome names the key result it moves, and a version that moves none of the period's key results comes to you as a scope decision instead of being planned quietly. The goal's date bounds the plan and is never copied as the version's own: a `Target:` is a date you set from outside or one the forecast over the version's tasks supports, and a plan whose forecast passes the goal's date says which key result it leaves. Work carried over is linked again, each stage and task against the new period's results. Each outcome names the vision journeys and principles it serves, and the charter's acceptance carries another model's judgement of what it serves and breaks, each entry naming an id the vision declares and quoting a passage of the charter. | When the current version is done, or a project has no agreed next step. |
+| [ask-shady2k](skills/backlog/ask-shady2k/SKILL.md) | Reads project records and reports progress, risks and next steps. | At the start of a session, after a break, in an unfamiliar project, whenever you are unsure what comes next, before a standup. |
+| [setup-shady2k-skills](skills/backlog/setup-shady2k-skills/SKILL.md) | Connects the tracker and executable checks. Upgrade removes recognized legacy wiring and reports ambiguous wiring. | Once per project, and again when a skill says the installation is out of date. |
+| [to-milestone](skills/backlog/to-milestone/SKILL.md) | Agrees outcomes, exclusions and changes to scope. | When the current version is done, or a project has no agreed next step. |
 | [refine-practices](skills/engineering/refine-practices/SKILL.md) | Reads how the work has gone since the last retrospective and judges the active practices first: the classes of error that came back, each put to you with a recommended practice to add or retire, and the practices that caught nothing in the period with what each costs, to retire or loosen — the ones guarding an expensive failure, such as publication, permissions or data loss, kept whatever the period held. Put to you as your project's setting for open questions says. | At the end of a milestone, when about five features have closed without one, or whenever you want to look back. |
-| [take-task](skills/engineering/take-task/SKILL.md) | Before you leave, gathers every decision a planned feature will need, in one list or one question at a time as your project chose; then builds the whole feature without you up to its landing as your project records it - one pull request per feature, or one landing per stage, whichever your project chose, and it keeps the practice the run began under - deciding small gaps itself, stopping only for decisions that need you and telling you what the run's own overhead is costing. An item whose change is already on the main line is closed rather than counted as remaining or built again. It never reaches green by making a check easier to pass, and every worker's brief names the check loop its task waits on, which cuts a check that costs more than the edit it judges Every date stands beside a forecast the run script computes from the measured pace over the tasks that cover it, a duration it tells you is that same measurement with its basis, and every worker's brief carries what its task serves, whom it serves and where you see it. It starts only on the agreement on record — the direction and then the plan, in your words, with the design recorded and the feature saying where, or the reason this change needed none — and refuses to start without one. The yes that agreed the plan carries into the run: where preflight's summary already stated the goal the feature serves and the way the run will take, the first write starts on it instead of asking again, and the sentence is said back only where the plan carried neither or the run would take a different goal or way, so the yes is not read as agreeing anything nobody said; a decision you give about the product itself goes into the product's documents as it is taken — at preflight or in that same first write — with the line and quote it came from, the preflight being the work that writes them and a kept source only supplying the quote, and a stage is not accepted while a second way into a capability the project already reaches stays open beside the one its decisions put there. It is also the skill that starts when you ask for building through other agents — dispatching workers, taking their results in, having another model review them — because that is a run, and its review and building rules hold from the first dispatch. Every worker's brief also carries the project's target architecture whole, and review and acceptance judge the work against it: where the code departs from a principle, the code is fixed rather than the principle rewritten. Each step is taken only for the key result it moves, and a step whose contribution has gone stops with the plan revised rather than being finished for the plan's sake; its estimate is hours of agent work from comparable stages, named with their times and revised at the first measurement when there are few, and its reports give each key result's number against the target and where the goal's date stands rather than a status. The reviewer returns an approval or the complete list of findings. The lead verifies fixes and puts proven unrelated flakes into visible quarantine with linked repair tasks. Required CI supplies the merge checks, and the run repairs reproducible failures of required checks. The stage uses the review records of its changes and is accepted once on the assembled result, on the installed artifact where applicable. The whole feature gets one end-to-end run on its accepting revision. | When a feature is planned and you want it built while you are away, or when you ask the agent to build by handing the work to other agents. |
+| [take-task](skills/engineering/take-task/SKILL.md) | Runs agreed work through implementation, product checks, review and acceptance. | When a feature is planned and you want it built while you are away, or when you ask the agent to build by handing the work to other agents. |
 | [handoff](skills/productivity/handoff/SKILL.md) | Keeps the work's state in the tracker and leaves what only this conversation knows where a fresh session will look, saying which effects already reached outside rather than leaving a status to be trusted. | Before you stop, or when a session gets too long. |
 | [ship-release](skills/engineering/ship-release/SKILL.md) | Carries merged, accepted work to its users: version by the project's scheme, release notes in what users can do, migrations with their reverse, rollout by environment with a check after each step and the rollback named before any step runs; a step already taken is read from the system that holds it, never run twice after a stop. A merged fix with approved review and green required CI proceeds to a patch without separate approval when the project allows the run to publish. For owner-only publishing, it prepares the release record for you. | When you request or agree to a release, or a merged fix qualifies for a patch under the project's recorded publishing permissions. |
 | [handle-incident](skills/engineering/handle-incident/SKILL.md) | Restores a product failing in use — each move read from the system that holds it, so a session taking over does not undo what is already undone — then finds the cause through `diagnose-bug`, then holds a blameless review whose actions are filed as work. | When a product runs for users and they report it is down or broken. |
@@ -300,19 +275,19 @@ unrelated changes, new scope or publishing anything.
 | skill | what it does | when to use it |
 | --- | --- | --- |
 | [brainstorming](skills/productivity/brainstorming/SKILL.md) | Thinks an idea through with you: offers its own ideas and counterexamples, argues its own position from several sides with the risks, brings the established practice first, and gives way only to a reason. Nothing has to come out of it. A principle you state about how the product must work is written into your vision or decision record at once, in your words, and a proposal that adds or replaces a mechanism carries what the code already does for that job. | "Let's discuss", "what if", an open product decision. |
-| [define-product](skills/productivity/define-product/SKILL.md) | Talks your idea through with you in plain words, one plain question at a time unless your project chose several in one message, and writes what an engineer needs to start: what you said, what you believe and how to test it, what a user does, what they must be able to see, and what is still unknown. Your objective and its two or three key results — each a number someone would look at, with the date the period closes — are taken from the same walk and written where a run reads them, and a key result that is still a belief becomes a belief with a test. Your key journeys and principles each get a stable id, and every milestone outcome names the ones it serves. A decision you state yourself is written into the document kind it changes — only the kinds your words need — quoted, in the same turn, the conversation's source line not being that write; before a requirement, a journey or a story goes past what you said, it says back in its own words the goal it serves and how the product meets it and writes that reading on your confirmation of the sentence, citing both the proposal and your answer, or leaves it an open question, and a story whose motive you never named waits the same way; a decision about the product taken in any other conversation — an orientation, a run's preflight — is written then, with the line and quote it came from. | When you have an idea but no requirements, or before a product's first feature. |
+| [define-product](skills/productivity/define-product/SKILL.md) | Explores the idea and retains product decisions, hypotheses and questions. | When you have an idea but no requirements, or before a product's first feature. |
 | [to-research](skills/productivity/to-research/SKILL.md) | Answers a question from primary sources, with citations. | When a decision depends on facts nobody has checked. |
 | [to-prototype](skills/engineering/to-prototype/SKILL.md) | Builds a small throwaway experiment that answers one design question. | When arguing takes longer than trying. |
-| [to-spec](skills/engineering/to-spec/SKILL.md) | Writes down what exactly is being built, as the user will see it, with scenarios that will be checked; short or full by what the change touches, not by the writer's own sense of its size. A constraint it states is a requirement with a check, and an uncovered one is refused. A spec that proposes a mechanism names what already does that job and whether it extends or replaces it. Its criteria come from what the outcome needs: sameness with a reference or with the mechanism being replaced is a criterion only where you chose it in so many words, recorded. | Before building something whose behaviour is not yet agreed. |
+| [to-spec](skills/engineering/to-spec/SKILL.md) | Records intended behaviour and acceptance scenarios. | Before building something whose behaviour is not yet agreed. |
 | [to-design](skills/engineering/to-design/SKILL.md) | Decides how the system will meet an outcome before it is built: the product goal confirmed with you first, the drivers traced to it with each constraint's source, at least two options from named patterns and established practice, the inventory of what already does the job — entry points, modules, stores, commands, workers — and the prior art read from primary sources, how existing products, libraries and standards solve the same problem with what each costs and leaves out, both laid out before any option and carried into the direction you confirm, the direction confirmed with you before the long write, a recorded decision with what was rejected and assumed, review by another model that checks the goal before the details, and the scenarios that become checks. It leaves the feature saying where the design is recorded, or why this change needed none. The design lists its constraints with a check each — a limit of scale is proved only on a fixture at least that size — names the vision principles of its area, and its acceptance carries another model's judgement of what it serves and breaks, each entry naming an id the vision declares and quoting a passage of the design record. A decision that sets how the system as a whole is to work also sets a principle: its consequence is read back to you for confirmation and the architecture document's solution strategy is updated in the same change. | When a change introduces or changes a building block, an interface, ownership of state, a runtime interaction, an external dependency or an interface surface. |
-| [to-stages](skills/backlog/to-stages/SKILL.md) | Splits a feature into stages, checkpoints that are each checked before the next builds on them, and tasks small enough for one short pull request and hours of agent work — each of them naming the key result it moves, taken from the outcome's own line, and a result that is bigger cut before it is filed. An outcome, stage or task you agreed before the goal existed keeps its agreement: its missing line reads as unknown, said once, and the breakdown continues instead of sending you back to plan the next version. The first stage you can see is the thinnest path through every layer the outcome touches, run on the real input the product will meet, and each later stage widens that path; a stage is about one working day of agent time and ends in something you can open — a stage still open is judged by that, not only the first one — and the gate refuses a breakdown that ends otherwise. A change of the system's shape is designed first, and the breakdown waits for that design to be recorded, whoever called it, and for the feature to say where that record is — or that this change needed none and why. A stage or task names the outcomes it serves, since the forecast is computed over the exact tasks covering them. The breakdown is shown to you and recorded in your words before anything is published, a replacement carries the old mechanism's retirement inside the same feature unless you say otherwise, and a project decision the breakdown would contradict comes to you instead of being built. An order between two stages that are not broken down yet sits on the waiting stage until it has tasks, and moves onto them then. Plans one acceptance for each assembled stage. | When planning a feature before it runs. |
+| [to-stages](skills/backlog/to-stages/SKILL.md) | Plans observable stages and small tasks with real dependencies. | When planning a feature before it runs. |
 | [diagnose-bug](skills/engineering/diagnose-bug/SKILL.md) | Finds the cause of a bug with evidence: reproduces it, tests hypotheses one at a time, refuses a fix that passes by weakening the check that caught it, and treats a gate that refuses honest work as code to diagnose. | When a bug did not yield to a quick look. |
 | [model-domain](skills/engineering/model-domain/SKILL.md) | Keeps the glossary — domain terms and the names of the system's own parts — and records of hard-to-reverse decisions, writing a record that sets how the system as a whole is to work beside the principle it sets in the architecture's solution strategy, with the consequence you confirmed. | When words start meaning different things, when a part had to be explained instead of named, or when a decision needs its reason kept. |
-| [describe-repository](skills/engineering/describe-repository/SKILL.md) | Describes one code repository the product spans for its wiki: the repository's intended model with its evidence, the architecture page, the capabilities found in the code as requirements and use cases marked derived from code, and the decisions found in the code or its ADRs, each linked to the model elements it shapes. | After a code repository is connected to the product, or when asked to describe one. |
+| [describe-repository](skills/engineering/describe-repository/SKILL.md) | Describes the repository’s behaviour and architecture from code evidence. | After a code repository is connected to the product, or when asked to describe one. |
 | [write-intended-model](skills/engineering/write-intended-model/SKILL.md) | Writes or checks a repository's intended model — the YAML architecture model in the repository's model folder, with its review report — elements, interfaces and relations, each evidenced at a commit and a blob, in three levels with a worked example, and renders its views. | When a repository needs its intended model written, reviewed or updated; `describe-repository` starts it. |
-| [to-backlog](skills/backlog/to-backlog/SKILL.md) | Files new work, bugs and ideas in the right place, without pushing them to the front; a filing is shared with everyone as soon as it is made. A bug is a finding when it moves or protects one of the goal's key results and waits with the rest of its area when it does not, and a result larger than one short pull request is filed as the outcome it belongs to instead of as one task nobody may split. A fault people live with now is a finding whatever the budget says: what it costs while it waits comes first, and you choose what it displaces or what risk you accept instead of the agent deferring it for want of a link. A project with no goal yet files every link as unknown rather than waiting to be planned. | When something new turns up in the middle of other work. |
-| [close-out](skills/backlog/close-out/SKILL.md) | Records accepted work — merges the change into the current specs, then closes its tasks, and closes a bug or a task that waits for no stage on the merge that delivered it — keeping the records proportionate to the task, one acceptance record for a small change, and preserves pending work where a fresh session picks it up, an effect that already left the checkout read from the system that holds it rather than repeated. Its report gives each key result's number against the value that counts as reached and where the goal's date stands, and it does not accept a stage that has stopped moving the key result it was linked to. Reads CI, the landings' review records and the assembled stage's acceptance evidence before closing. | After a feature's landing is merged, one pull request per feature where that is how you land, or when work is stopped or handed over. |
-| [groom-backlog](skills/backlog/groom-backlog/SKILL.md) | Cleans up the queue reversibly with you: what is current, what waits, what was abandoned. The live slice is the work that moves this period's key results, each root saying which one it moves, and a root whose contribution nobody can state stays deferred rather than having a key result named to keep it alive. A project with no goal yet is groomed from the evidence it has — what moved, what is in progress — and gets the goal proposed in the same pass instead of an impossibility: an unset goal defers nothing, and a slice you already confirmed stays confirmed. | When the tracker has become a dump, and during setup. |
+| [to-backlog](skills/backlog/to-backlog/SKILL.md) | Files findings and brings scope changes to the owner. | When something new turns up in the middle of other work. |
+| [close-out](skills/backlog/close-out/SKILL.md) | Records acceptance against the landed revision and updates the current docs. | After a feature's landing is merged, one pull request per feature where that is how you land, or when work is stopped or handed over. |
+| [groom-backlog](skills/backlog/groom-backlog/SKILL.md) | Restores a usable queue with tracker snapshots and reversible edits. | When the tracker has become a dump, and during setup. |
 | [check-upkeep](skills/backlog/check-upkeep/SKILL.md) | Reads the project for what ages quietly — outdated dependencies and their breaking changes, known vulnerabilities in what it ships, expiring certificates and keys, deprecated platform features, checks failing or slowing — and files what it finds in the right lane. Finds nothing? It says so in one line. | When the project should have a look after what runs it, or on its scheduled upkeep pass. |
 
 ## Installation and updates
@@ -589,8 +564,7 @@ is out of date.
 If the repository works this way for the whole team, its agent doc says so and
 gives the install line. In Claude Code the plugin's source is already known once
 you trust the folder; install the plugin once, then run setup, which only
-connects your clone (a few minutes). Without the plugin you can still commit:
-the hooks tell you in plain words what a commit is missing.
+connects your clone (a few minutes). The project’s commands run the product checks.
 
 ### What setup takes
 
@@ -615,7 +589,7 @@ reason:
    project's text may be sent to Jev, a fast decision model (below), and how
    the questions you must answer reach you: one at a time (recommended) or
    several in one message. Needs you once.
-4. **Connect the checks**: hooks, CI and the tracker adapter. No input from you.
+4. **Connect the checks** in the project’s local entry points and CI. No input from you.
 5. **Prove it works**: makes the checks fire on planted problems. No input from you.
 6. **Finish**: lands the installation; may ask your approval to merge it.
 
@@ -666,7 +640,7 @@ project is measured when you ask.
 Every setup invocation rechecks the entire installation, including one whose
 version matches. It selects and initializes a tracker if needed, snapshots and
 cleans an existing queue with you, preserves valid prior choices, verifies
-adapters and execution commands, proves local/CI hooks and lands the result.
+adapters and execution commands, proves the local and CI product checks and lands the result.
 New settings are presented as one recommended profile: what each controls, why
 it is recommended and the consequences of changing it. Accept the profile or
 change only named entries. Explanations match your role (product engineer by
@@ -707,10 +681,7 @@ ran into there.
   come, what is stuck and what the sensible next step is. The tracker holds the
   facts but not that picture.
 
-So I keep the skills light and put the obligations in checks: a gate
-that fails on a broken backlog, commits that must name their task, documents
-that must be ready before work starts. The details and the history of each
-decision are in [docs/design.md](docs/design.md).
+CI checks product behaviour and architecture. [Design history](docs/design.md)
 
 ## How the flow works inside
 
@@ -754,9 +725,7 @@ merge where that is what reaching them means here — then operation and upkeep
 belong to `handle-incident` and `check-upkeep`, and validation after release is
 reading the measures the hypotheses waited on.
 
-Every commit belongs to existing leaf tasks, including documentation,
-research, prototypes and setup. The commit-message hook and CI enforce links;
-the separate backlog gate enforces structure.
+The tracker records the work and its result. Product checks govern delivery.
 
 ## Time accounting
 
@@ -832,42 +801,16 @@ work it was.
 
 ## What the checks enforce
 
-| check | rejects |
-| --- | --- |
-| `off-milestone-open` | live work outside the current milestone |
-| `finding-budget` | admitted findings beyond the explicit budget |
-| `idea-in-queue`, `idea-blocks-work` | ideas offered as work or blocking it |
-| `blocked-by-deferred` | live work waiting for deferred work |
-| `stale-hold` | active work unheld or apparently abandoned |
-| `merged-but-open` | live work a commit already on the main line names — reported with that commit, so landed work is closed rather than counted |
-| `epic-without-criterion` | a live feature/stage without a meaningful DONE WHEN marker |
-| `area-label`, `label-vocabulary` | missing/multiple areas or unknown labels |
-| `parent-cycle`, `dependency-cycle` | cycles in hierarchy or live prerequisites |
-| `nonleaf-dependency` | a blocking edge a container carries instead of a task — an order may sit on a stage that has no tasks yet, and moves onto them with them |
-| `started-without-agreement` | a feature whose work has started before its direction and then its plan were agreed by the owner, recorded in their words and checked in that order |
-| `implemented-without-evidence` | implemented work without recorded integration and local-check evidence |
-| `submitted-without-evidence` | submitted work without a durable result and local-check evidence |
-| `stale-edge` (warning) | absent or long-untouched prerequisites needing review |
-| `orphaned-outcome` | an outcome of the current charter that no live or closed stage serves |
-| `unobservable-first-stage` | a feature's first stage that shows a person nothing where the feature says they see it, beyond one declared prefactoring stage |
-| `check-commits.mjs` | unlinked commits or links to absent issues/containers, and code changed for a task whose understanding is not admitted |
-| `check-docs.mjs` | unfinished required fields, missing scenarios/task links, conflicting or stale deltas, missing coverage, stale/missing receipts and unsynchronized current requirements, a change record with no place of observation, and a screen whose named mockup is not in the tree |
-| `check-present.mjs` | a path the agent doc, glossary, architecture or current specs name that the change removed, or a link it broke; older dead paths, code no document mentions and documents left behind are reported |
-| `check-product.mjs` | a product document, practice record, spec or change record out of form, a placeholder where an open question belongs, an id the set's own documents name that does not exist, a link to a document that is not there, a requirement that names code and a quote that is not where it says it is; prose the set does not write is not searched for ids |
+The project chooses executable product and architecture checks. Valid inputs
+pass quietly. Each violation names the problem and the fix, and has a fixture
+that proves it is caught. CI uses rules and protected tests from the exact
+target revision to check the candidate. Owner review protects these files,
+the fork allowlist where applicable and CI configuration. Review stops a
+second workaround for the same symptom and starts diagnosis.
 
-The backlog strength is chosen at setup: `block-new` blocks introduced errors
-and reports old debt, `block` blocks every error, `report` only reports policy
-violations. Invalid input fails in all modes. Commit links are mandatory
-independently of that choice. Project adapters parse messages and select commit
-ranges; setup must prove those parts as well as the shipped checks. Document
-readiness/acceptance checks are also mandatory independently of backlog strength.
-They consume deterministic exports, a separately selected policy and verified
-runner/approval receipts. The checker does not authenticate those inputs itself.
-
-The checks do not prove behavioural correctness, truthful test evidence,
-semantic task relevance or that the right scope was chosen. Session sizing,
-next-milestone decomposition and understandable titles are still instructions,
-not executable checks.
+Rerun setup to migrate an existing installation. It removes identified legacy
+wiring, preserves tracker data and product checks, and calls out ambiguous
+wiring for review.
 
 ## Documents: direction, current state and changes
 
@@ -906,14 +849,14 @@ one canonical source per artifact. An old plan is intent, not proof of current
 behaviour. Baseline only the legacy capabilities being changed, then grow coverage
 through accepted work. Independent changes do not acquire blanket dependencies.
 
-The [document contract and templates](skills/backlog/setup-shady2k-skills/documents.md)
-define four checkpoints: product intent, feature readiness, stage evidence and
-current-spec synchronization. The project adapter parses its chosen document
-format deterministically; there is no universal Markdown importer. Protected CI
-can block merges; blocking direct tracker closure requires an actual transition
-guard. A local hook or prose instruction is not a tamper-proof boundary.
+Use the [living document guide and templates](skills/backlog/setup-shady2k-skills/documents.md).
 
 ## Changelog
+
+- **0.147.0** lets you deliver changes without blocking on tracker records or
+  document formatting. Rerun setup to remove recognized legacy wiring while
+  retaining tracker data and product checks. CI uses the trusted target
+  revision’s rules. Review stops a second workaround for the same symptom.
 
 - **0.146.11** lets you ask setup to require your approval for changes to
   milestone charters, the backlog gate and workflows on GitHub or Gitea.
@@ -2241,7 +2184,6 @@ are original implementations, not bundled copies of those tools.
 
 ```bash
 npm test                  # backlog/commit/document fixtures, CLI and package invariants
-npm run test:mutation     # deliberately break checks and observe failures
 npm run protocol          # synchronize folder-local protocol copies
 scripts/link-skills.sh    # link into local skill directories
 ```

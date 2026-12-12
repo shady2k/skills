@@ -56,7 +56,7 @@ if (lock.setupVersion !== version) {
 if (changed.length) {
   console.log(`FAIL  installed files changed under setup version ${version}: ${changed.join(', ')}`);
   console.log('      Projects would keep the old files without a setup rerun. Bump the setup version');
-  console.log('      (protocol line and the checks\' RULES_VERSION), npm run protocol, then npm run setup-lock.');
+  console.log('      with npm run bump, npm run protocol, then npm run setup-lock.');
   process.exit(1);
 }
 if (changedLayout.length) {

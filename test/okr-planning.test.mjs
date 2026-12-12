@@ -95,14 +95,8 @@ const SCENARIOS = [
       'a bug or debt that moves no key result and costs nobody anything now',
       'What a finding is worth reading is the key result it moves or protects',
       'Where the contribution cannot be stated, the item says so and the owner is asked',
-      'Then read what it costs while it waits, before counting anything',
-      'A required check that is green decided nothing about a defect people meet',
-      'Then read the finding budget of the milestone the item would join from the config',
-      'At or over budget the order is fixed',
-      'the item is recorded where it waits',
-      'Only that answer files it deferred or makes it ready',
-      'a run that defers it on its own word has taken the decision',
-      'no number is attached to qualify it for the queue',
+      'Describe the current impact and the agreed work it would displace',
+      'Record the finding promptly and ask the owner only for changes to the agreed milestone scope',
       '**The key result it moves or protects**, in a `Moves:` line',
       'one short pull request and hours of agent work',
     ],
@@ -199,7 +193,7 @@ test('work that moves no key result is not first priority, and the protocol\'s u
     'What it never does is reach the front of the queue by being interesting, urgent in the agent\'s own reading, or cheap',
     'The exceptions stay the protocol\'s own, and each names what it protects',
     'a repair a landing waits on and upkeep of the installation are charged to the work they serve',
-    'a fault that costs a person something now is a finding whatever budget is left',
+    'a fault that costs a person something now is a finding regardless of its milestone',
     'A key result nobody can name does not decide that for them',
     '**A finding that does not fit is decided, not parked**',
   ], 'okr.md');
@@ -251,10 +245,10 @@ for (const { skill, scenario, needs } of SCENARIOS)
 // The over-budget sentence once read as an instruction to defer the finding, and a
 // run followed it and took the owner's decision. The presence of a step cannot see
 // that: what went wrong is a sentence telling the run to park the item itself.
-test('an over-budget finding is never filed deferred on the run\'s own word', () => {
+test('a finding requiring a scope decision is never filed deferred on the run\'s own word', () => {
   const text = norm(read(SKILLS['to-backlog']));
   assert.ok(!text.includes('file it as deferred'),
-    'to-backlog: an over-budget finding is filed deferred before the owner answers');
+    'to-backlog: a finding requiring a scope decision is filed deferred before the owner answers');
 });
 
 test('the installed folder carries the rule its skill links to', () => {

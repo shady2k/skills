@@ -441,7 +441,7 @@ function anotherMachine(ctx, name) {
 const storeDir = (m) => join(m.state, 'tracker');
 const configOf = (m) => join(m.state, 'config.json');
 const HOOKS = ['post-commit', 'post-merge', 'post-checkout'];
-const hooksInstalled = (m) => HOOKS.every((h) => existsSync(join(m.code, '.git', 'hooks', h)));
+const hooksUninstalled = (m) => HOOKS.every((h) => !existsSync(join(m.code, '.git', 'hooks', h)));
 const said = (r) => r.out + (r.stderr || '');
 function seedStoreItems(m, items) {
   const store = join(m.state, 'tracker');
@@ -719,7 +719,7 @@ const BREAKS = [
   },
   {
     name: 'record-overwrites-an-existing-recording',
-    cases: ['6-recording', '17-record-from-a-hook-and-already-recorded'],
+    cases: ['6-recording', '17-explicit-recording-and-retry'],
     // Both guards are broken: the local one (the file is there) and the remote
     // one (the ref already holds it). Breaking only one leaves the case passing
     // through the other, which is what made this mutation survive once already.
@@ -773,27 +773,8 @@ const BREAKS = [
       "const any = await git(['ls-remote', '--exit-code', 'origin', 'HEAD'], { cwd: repoRoot, timeoutMs: 20000 }); /* deliberate break */") }),
   },
   {
-    name: 'hooks-written-into-the-repository',
-    cases: ['16-hooks-inside-the-repository-refused'],
-    apply: (s) => ({ mech: breakByLiteral('hooks-in-repo',
-      breakByLiteral('hooks-in-repo-continue', s.mech,
-        'if (!plan.inRepo || !plan.missing.length) continue;',
-        'if (false) continue; /* deliberate break: a hooks folder in the tree is written to */'),
-      'die(1, `the hooks folder ${plan.dir}', 'if (false) die(1, `the hooks folder ${plan.dir}') }),
-  },
-  {
-    name: 'hooks-accepted-without-the-marker',
-    cases: ['16-hooks-inside-the-repository-refused'],
-    // The acceptance's own guard, undone: a hook that lacks its marker line reads
-    // as one that already carries the step, so a bare project hook is taken and
-    // the folder is written into instead of refused.
-    apply: (s) => ({ mech: breakByLiteral('hooks-marker-ignored', s.mech,
-      'present: text !== null && text.includes(HOOK_MARKS[name]) };',
-      'present: text !== null }; /* deliberate break: the marker is ignored */') }),
-  },
-  {
     name: 'record-keeps-git-hook-environment',
-    cases: ['17-record-from-a-hook-and-already-recorded'],
+    cases: ['17-explicit-recording-and-retry'],
     apply: (s) => ({ mech: breakByLiteral('hook-env', s.mech,
       '  for (const k of HOOK_ENV) delete e[k];',
       '  /* deliberate break: git\'s own hook environment is kept */') }),
@@ -1061,7 +1042,7 @@ const BREAKS = [
       "    return 'unreachable'; /* deliberate break: the outcome is not asked */") }),
   },
   {
-    name: 'connect-pushes-before-the-hooks',
+    name: 'connect-pushes-before-the-pointer',
     cases: ['44-a-refused-clone-connects-and-says-so'],
     // the fix undone: the ordinal is pushed where it is taken, before the pointer,
     // the hooks and the config, so a refusal leaves a half-connected checkout.
@@ -1792,10 +1773,10 @@ const CASES = {
     const treeRead = treePath && existsSync(treePath) ? exportAt(ctx, 'A', treeRev) : { code: 1, stdout: '' };
     const treeOk = treePath && existsSync(treePath) && treeRead.code === 0 && treeRead.stdout.includes('"i-1"');
     record('F5-record-from-tree', fromTree.code === 0 && treeOk, 'exit ' + fromTree.code + ', ' + fromTree.out.slice(0, 100));
-    // the hook recorded the revision when it was cut, never a checkout
-    const moreRev = sh('git', ['-C', ctx.codeA, 'rev-parse', 'HEAD']).stdout.trim();
+    // A commit alone does not create a recording.
+    const moreRev = sh('git', ['-C', ctx.codeA, 'rev-parse', 'HEAD^']).stdout.trim();
     const recsAfterCommit = recDir && existsSync(recDir) ? readdirSync(recDir) : [];
-    record('F5-hook-records-the-cut', recsAfterCommit.includes(moreRev + '.jsonl'),
+    record('F5-no-recording-from-commit', !recsAfterCommit.includes(moreRev + '.jsonl'),
       'recordings after the commit: ' + JSON.stringify(recsAfterCommit));
   },
 
@@ -2200,99 +2181,37 @@ const CASES = {
       + ', connect exit ' + c.code + ' ' + (c.stderr || '').split('\n')[0].slice(0, 120));
   },
 
-  // 16. A hooks folder inside the repository: a project's own hooks, kept tracked
-  // by design and shared by every clone. connect accepts the folder when every
-  // hook the layout needs already carries the marker line connect itself writes
-  // for that step: it writes nothing there and the tracked files stay byte for
-  // byte as they were. A hook that is missing or lacks its marker is refused, exit
-  // 1, named with the line for the project to add by hand.
-  '16-hooks-inside-the-repository-refused': async (ctx) => {
+  // Connect is independent of Git hooks, including a project’s tracked hooks.
+  '16-connect-keeps-project-hooks': async (ctx) => {
     const hooks = join(ctx.codeA, 'hooks');
-    const names = ['post-commit', 'post-merge', 'post-checkout'];
-    mkdirSync(hooks, { recursive: true });
-    writeFileSync(join(hooks, 'post-commit'), '#!/bin/sh\necho the project\'s own hook\n');
-    sh('chmod', ['+x', join(hooks, 'post-commit')]);
+    mkdirSync(hooks);
+    const hook = join(hooks, 'post-commit');
+    const own = '#!/bin/sh\necho project-hook\n';
+    writeFileSync(hook, own, { mode: 0o755 });
     sh('git', ['-C', ctx.codeA, 'config', 'core.hooksPath', 'hooks']);
-    // the whole folder, byte for byte: what the acceptance and the refusal are
-    // judged on is the hooks' content, and neither may write into it
-    const readFolder = () => Object.fromEntries(names.map((n) => [n, existsSync(join(hooks, n)) ? readFileSync(join(hooks, n), 'utf8') : null]));
-    const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-    const before = readFolder();
-    // the refusal is read whole, not through the bring-up summary: the case pastes
-    // back exactly what it prints
-    const r = mech(ctx, 'connect', ['--machine', 'A', '--checkout', ctx.codeA], { machine: 'A' });
-    const afterRefusal = readFolder();
-    const added = names.filter((n) => before[n] === null && afterRefusal[n] !== null);
-    const blocks = [...r.out.matchAll(/^\s{2}(post-[a-z]+):\n\s+(# shady2k[^\n]*)\n\s+(node [^\n]*)$/gm)];
-    record('16-hooks-inside-the-repository-refused', r.code === 1 && same(afterRefusal, before) && added.length === 0 && blocks.length === 3,
-      'connect exit ' + r.code + ', the whole folder is unchanged: ' + same(afterRefusal, before)
-      + ', files written beside it: ' + JSON.stringify(added) + ', recognizable steps printed: ' + blocks.length);
-    // Every step it prints belongs to a hook of this folder and names it, because
-    // the check reads the marker: the project is told which hook to put it in.
-    const named = [...r.out.matchAll(/^\s{2}(post-[a-z]+):/gm)].map((m) => m[1]);
-    record('16-the-refusal-names-each-hook-that-lacks-its-marker', names.every((n) => named.includes(n)),
-      'the refusal names: [' + named.join(', ') + '] of the hooks the layout needs [' + names.join(', ') + ']');
-    // The repair it prints has to complete the setup, marker line and command
-    // together: a command without the marker would be refused again, and connect
-    // could never finish in this project.
-    for (const [, name, mark, line] of blocks) {
-      writeFileSync(join(hooks, name), `#!/bin/sh\n${mark}\n${line}\n`);
-      sh('chmod', ['+x', join(hooks, name)]);
-    }
-    const pasted = readFolder();
-    // the hooks are the project's own files, tracked: connect must leave them
-    // exactly as git has them, so a connect on every clone and rerun commits
-    // nothing and the same hooks serve every machine
-    sh('git', ['-C', ctx.codeA, 'add', 'hooks']);
-    sh('git', ['-C', ctx.codeA, '-c', 'user.name=proof', '-c', 'user.email=proof@local', '-c', 'core.hooksPath=/nonexistent-hooks', 'commit', '-qm', 'the project keeps its hooks tracked']);
-    const again = mech(ctx, 'connect', ['--machine', 'A', '--checkout', ctx.codeA], { machine: 'A' });
-    const tracked = sh('git', ['-C', ctx.codeA, 'status', '--porcelain', '--', 'hooks']).stdout.trim() === '';
-    record('16-a-tracked-folder-that-carries-the-step-is-accepted', again.code === 0 && same(readFolder(), pasted) && tracked,
-      'connect exit ' + again.code + ', the tracked hooks are byte for byte as they were: ' + same(readFolder(), pasted)
-      + ', git reports the folder clean: ' + tracked + ' ' + (again.stderr || '').split('\n')[0].slice(0, 120));
-    // One needed hook loses its marker, and nothing else: refused, that hook named
-    // alone, the other tracked hooks untouched.
-    const lineOf = Object.fromEntries(blocks.map(([, n, , line]) => [n, line]));
-    writeFileSync(join(hooks, 'post-merge'), `#!/bin/sh\n${lineOf['post-merge'] || 'exit 0'}\n`);
-    sh('chmod', ['+x', join(hooks, 'post-merge')]);
-    const beforeOne = readFolder();
-    const one = mech(ctx, 'connect', ['--machine', 'A', '--checkout', ctx.codeA], { machine: 'A' });
-    const afterOne = readFolder();
-    const namedOne = [...one.out.matchAll(/^\s{2}(post-[a-z]+):/gm)].map((m) => m[1]);
-    record('16-a-needed-hook-without-its-marker-is-refused-by-name',
-      one.code === 1 && namedOne.join(',') === 'post-merge' && same(afterOne, beforeOne),
-      'connect exit ' + one.code + ', named: [' + namedOne.join(', ') + '], the folder is unchanged: ' + same(afterOne, beforeOne)
-      + ' ' + (one.stderr || '').split('\n')[0].slice(0, 120));
-    // Git's own metadata directory is not the repository's files: pointing the
-    // hooks at it is the default folder, and it was accepted before this check
-    sh('git', ['-C', ctx.codeA, 'config', 'core.hooksPath', '.git/hooks']);
-    const inGit = mech(ctx, 'connect', ['--machine', 'A', '--checkout', ctx.codeA], { machine: 'A' });
-    sh('git', ['-C', ctx.codeA, 'config', '--unset', 'core.hooksPath']);
-    record('16-git-metadata-hooks-dir-is-allowed', inGit.code === 0,
-      'connect exit ' + inGit.code + ' with core.hooksPath=.git/hooks ' + (inGit.stderr || '').split('\n')[0].slice(0, 140));
+    const result = bringUp(ctx, 'A');
+    record('16-connect-keeps-project-hooks',
+      result.code === 0 && readFileSync(hook, 'utf8') === own && readdirSync(hooks).join(',') === 'post-commit',
+      'connect exit ' + result.code + '; files ' + readdirSync(hooks).join(','));
   },
 
-  // 17. The record step run from the hook git itself runs: the recording lands, and
-  // a revision that is already recorded is success with nothing written.
-  '17-record-from-a-hook-and-already-recorded': async (ctx) => {
+  // 17. Explicit recording succeeds and a retry keeps the original state.
+  '17-explicit-recording-and-retry': async (ctx) => {
     let r = bringUp(ctx, 'A');
-    if (r.code !== 0) { record('17-record-from-a-hook-and-already-recorded', false, 'bring-up: ' + r.out.split('\n').slice(0,4).join(' | ')); return; }
+    if (r.code !== 0) { record('17-explicit-recording-and-retry', false, 'bring-up: ' + r.out.split('\n').slice(0,4).join(' | ')); return; }
     const store = storeOf(ctx, 'A');
     const recDir = join(store, '.tracker-sync', 'recordings');
     const recsBefore = existsSync(recDir) ? readdirSync(recDir).length : 0;
-    if (!existsSync(recDir)) { record('17-record-from-a-hook-and-already-recorded', false, 'the store has no recordings directory'); return; }
-    // a plain commit: the installed post-commit runs the record step with git's own
-    // hook environment set, exactly as the first post-commit did
+    if (!existsSync(recDir)) { record('17-explicit-recording-and-retry', false, 'the store has no recordings directory'); return; }
     writeFileSync(join(ctx.codeA, 'one.txt'), 'one\n');
     sh('git', ['-C', ctx.codeA, 'add', '.']);
-    const commit = sh('git', ['-C', ctx.codeA, '-c', 'user.name=proof', '-c', 'user.email=proof@local', 'commit', '-qm', 'a commit the hook records']);
+    const commit = sh('git', ['-C', ctx.codeA, '-c', 'user.name=proof', '-c', 'user.email=proof@local', 'commit', '-qm', 'explicitly recorded commit']);
     const rev = sh('git', ['-C', ctx.codeA, 'rev-parse', 'HEAD']).stdout.trim();
     const file = join(recDir, rev + '.jsonl');
-    // the hook runs synchronously inside the commit; poll briefly, not on the clock alone
-    const wrote = await waitUntil(async () => (existsSync(file) ? true : null), 5000, 100);
+    const wrote = mech(ctx, 'record', ['--revision', rev, '--checkout', ctx.codeA], { machine: 'A' });
     const body = existsSync(file) ? readFileSync(file, 'utf8') : '';
     const bodyRead = existsSync(file) ? exportAt(ctx, 'A', rev) : { code: 1, stdout: '' };
-    record('17-record-from-a-hook', commit.code === 0 && !!wrote.value && body.trim().startsWith('{') && bodyRead.stdout.includes('"i-1"'),
+    record('17-explicit-recording', commit.code === 0 && wrote.code === 0 && body.trim().startsWith('{') && bodyRead.stdout.includes('"i-1"'),
       'commit exit ' + commit.code + ', recording for ' + rev.slice(0, 12) + ': ' + existsSync(file)
       + ' (recordings before the commit: ' + recsBefore + ', now: ' + readdirSync(recDir).length + ')');
     // a revision already recorded is success, and a recording is never moved
@@ -2366,15 +2285,16 @@ const CASES = {
     record('19-a-real-folder-is-refused', check.code === 1 && install.code === 1 && kept,
       'pointer-check exit ' + check.code + ', pointer-install exit ' + install.code + ', the folder is kept: ' + kept
       + ' — ' + (check.stderr || check.out).split('\n')[0].slice(0, 120));
-    // the post-checkout hook relinks: a branch checked out after the folder is back
+    // Reconnect deliberately from the checkout, with no automatic hook.
     const c2 = connect(ctx, 'A');
     rmSync(pointer, { recursive: true, force: true });
     mkdirSync(pointer, { recursive: true });
     writeFileSync(join(pointer, '.write.lock'), '');
     const co = sh('git', ['-C', ctx.codeA, 'checkout', '-q', '-b', 'after-the-move']);
+    const repaired = mech(ctx, 'relink', ['--checkout', ctx.codeA], { machine: 'A' });
     const relinked = (() => { const st = lstatSync(pointer, { throwIfNoEntry: false }); return !!st && st.isSymbolicLink() && resolve(readlinkSync(pointer)) === resolve(join(store, '.beads')); })();
-    record('19-the-checkout-hook-relinks', c2.code === 0 && co.code === 0 && relinked,
-      'checkout exit ' + co.code + ', the hook put the pointer back: ' + relinked);
+    record('19-explicit-relink', c2.code === 0 && co.code === 0 && repaired.code === 0 && relinked,
+      'checkout exit ' + co.code + ', the command put the pointer back: ' + relinked);
   },
 
   // 20. The tracker's own settings file merges three-way, absence included: the
@@ -3225,7 +3145,7 @@ console.log(JSON.stringify({ pid: process.pid, whileHeld, afterRelease }));
       const m = anotherMachine(ctx, 'ro-' + name);
       const shim = gitHost(ctx, 'ro-' + name, { push: { code: 1, lines } });
       const r = mech(ctx, 'connect', ['--machine', 'B', '--checkout', m.code], { repo: m.code, state: m.state, shim });
-      const hooks = hooksInstalled(m);
+      const hooks = hooksUninstalled(m);
       const cfg = existsSync(configOf(m));
       const once = count(said(r), /cannot publish/g) === 1;
       const promise = /published when/.test(said(r));
@@ -3234,7 +3154,8 @@ console.log(JSON.stringify({ pid: process.pid, whileHeld, afterRelease }));
       const commit = sh('git', ['-C', m.code, '-c', 'user.name=proof', '-c', 'user.email=proof@local', 'commit', '--allow-empty', '-m', 'a code change'],
         { env: { PATH: shim + ':' + process.env.PATH, GITSHIM_DIR: shim, GITSHIM_REAL: REAL_GIT, GITSHIM_LOG: join(shim, 'git-shim.log') } });
       const rev = sh('git', ['-C', m.code, 'rev-parse', 'HEAD']).stdout.trim();
-      const recorded = existsSync(join(storeDir(m), '.tracker-sync', 'recordings', rev + '.jsonl'));
+      const rec = mech(ctx, 'record', ['--revision', rev, '--checkout', m.code], { repo: m.code, state: m.state, shim });
+      const recorded = rec.code === 0 && existsSync(join(storeDir(m), '.tracker-sync', 'recordings', rev + '.jsonl'));
       record('44-' + name,
         r.code === 0 && hooks && cfg && once && !promise && commit.code === 0 && recorded,
         `exit ${r.code}; hooks ${hooks}; config ${cfg}; the sentence once ${once}; "published when": ${promise}; the commit exited ${commit.code}; recorded ${recorded}${commit.code !== 0 ? ': ' + said(commit).split('\n')[0] : ''}`);
@@ -3257,7 +3178,7 @@ console.log(JSON.stringify({ pid: process.pid, whileHeld, afterRelease }));
         'ls-remote': { code: 128, lines: ["fatal: unable to access 'https://host/o/r.git/': Could not resolve host: host"] },
       });
       const r = mech(ctx, 'connect', ['--machine', 'B', '--checkout', m.code], { repo: m.code, state: m.state, shim });
-      const hooks = hooksInstalled(m);
+      const hooks = hooksUninstalled(m);
       const cfg = existsSync(configOf(m));
       record('45-' + name,
         r.code === 4 && hooks && cfg && !/cannot publish/.test(said(r)) && shimCalls(shim, 'ls-remote') >= 2,
@@ -3274,8 +3195,8 @@ console.log(JSON.stringify({ pid: process.pid, whileHeld, afterRelease }));
     const shim = gitHost(ctx, 'outage-503', { push: { code: 1, lines: ["fatal: unable to access 'https://host/o/r.git/': The requested URL returned error: 503"] } });
     const r = mech(ctx, 'connect', ['--machine', 'B', '--checkout', m.code], { repo: m.code, state: m.state, shim });
     record('46-a-5xx-is-unreachable-with-no-probe',
-      r.code === 4 && hooksInstalled(m) && existsSync(configOf(m)) && !/cannot publish/.test(said(r)) && shimCalls(shim, 'ls-remote') === 1,
-      `exit ${r.code}; hooks ${hooksInstalled(m)}; a refusal was claimed: ${/cannot publish/.test(said(r))}; reads asked: ${shimCalls(shim, 'ls-remote')} (the reachability check is one)`);
+      r.code === 4 && hooksUninstalled(m) && existsSync(configOf(m)) && !/cannot publish/.test(said(r)) && shimCalls(shim, 'ls-remote') === 1,
+      `exit ${r.code}; hooks ${hooksUninstalled(m)}; a refusal was claimed: ${/cannot publish/.test(said(r))}; reads asked: ${shimCalls(shim, 'ls-remote')} (the reachability check is one)`);
   },
 
   // (g) A push the remote declined because it moved is not a refusal: it still
@@ -3307,8 +3228,8 @@ console.log(JSON.stringify({ pid: process.pid, whileHeld, afterRelease }));
       const shim = gitHost(ctx, id, { push: answer });
       const r = mech(ctx, 'connect', ['--machine', 'B', '--checkout', m.code], { repo: m.code, state: m.state, shim });
       record(id,
-        r.code === 1 && hooksInstalled(m) && existsSync(configOf(m)) && !/cannot publish/.test(said(r)) && shimCalls(shim, 'ls-remote') === 1,
-        `exit ${r.code}; hooks ${hooksInstalled(m)}; config ${existsSync(configOf(m))}; a refusal was claimed: ${/cannot publish/.test(said(r))}; reads asked: ${shimCalls(shim, 'ls-remote')}`);
+        r.code === 1 && hooksUninstalled(m) && existsSync(configOf(m)) && !/cannot publish/.test(said(r)) && shimCalls(shim, 'ls-remote') === 1,
+        `exit ${r.code}; hooks ${hooksUninstalled(m)}; config ${existsSync(configOf(m))}; a refusal was claimed: ${/cannot publish/.test(said(r))}; reads asked: ${shimCalls(shim, 'ls-remote')}`);
     }
   },
 
@@ -3328,8 +3249,8 @@ console.log(JSON.stringify({ pid: process.pid, whileHeld, afterRelease }));
     sh('git', ['-C', held.code, 'fetch', 'origin', '+refs/tracker/state:refs/tracker/state']);
     const ok = mech(ctx, 'connect', ['--machine', 'B', '--checkout', held.code, '--offline'], { repo: held.code, state: held.state });
     const ancestor = sh('git', ['-C', storeDir(held), 'merge-base', '--is-ancestor', remoteTip(ctx), 'HEAD']);
-    record('49-offline-connects-a-clone-that-holds-the-ref', ok.code === 0 && ancestor.code === 0 && hooksInstalled(held),
-      `exit ${ok.code}; the store was built on the ref here: ${ancestor.code === 0}; hooks ${hooksInstalled(held)}`);
+    record('49-offline-connects-a-clone-that-holds-the-ref', ok.code === 0 && ancestor.code === 0 && hooksUninstalled(held),
+      `exit ${ok.code}; the store was built on the ref here: ${ancestor.code === 0}; hooks ${hooksUninstalled(held)}`);
 
     // No remote at all: nothing to ask, so the first store is made - with
     // --offline and without it.
@@ -3343,8 +3264,8 @@ console.log(JSON.stringify({ pid: process.pid, whileHeld, afterRelease }));
       sh('git', ['-C', code, '-c', 'user.name=proof', '-c', 'user.email=proof@local', 'commit', '-m', 'seed']);
       const r = mech(ctx, 'connect', ['--machine', 'B', '--checkout', code, ...flags], { repo: code, state });
       record('49-a-repository-with-no-remote-gets-its-first-store-' + name,
-        r.code === 0 && existsSync(join(state, 'tracker')) && /no remote/.test(said(r)) && hooksInstalled({ code }),
-        `exit ${r.code}; the store exists: ${existsSync(join(state, 'tracker'))}; hooks ${hooksInstalled({ code })}; it said: ${said(r).split('\n').slice(-2)[0]}`);
+        r.code === 0 && existsSync(join(state, 'tracker')) && /no remote/.test(said(r)) && hooksUninstalled({ code }),
+        `exit ${r.code}; the store exists: ${existsSync(join(state, 'tracker'))}; hooks ${hooksUninstalled({ code })}; it said: ${said(r).split('\n').slice(-2)[0]}`);
     }
   },
 

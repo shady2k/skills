@@ -153,7 +153,7 @@ test('a closed question keeps the owner\'s quote in its answer, which has no sou
     '`## Answer` in the owner\'s words, and its citation follows it there',
   ], 'product.md');
 
-  // The form is what check-product reads; without the rule, an agent puts the
+  // The form keeps the source discoverable; without the rule, an agent puts the
   // quote in a section the check refuses, which the walk in product-walk.test.mjs
   // reproduces.
   for (const passage of [

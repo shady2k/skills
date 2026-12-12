@@ -1,4 +1,4 @@
-# shady2k-skills: light process skills, and the gate that makes them binding
+# shady2k-skills: work orchestration and executable product checks
 
 **2026-09-17. Design conversation with the owner, recorded after the fact.** It
 took place in nocx, the owner's terminal project, whose backlog is the evidence
@@ -26,6 +26,21 @@ execution/setup workflow. Live
 project validation of the new end-to-end workflow remains outstanding. §1 and
 §2 preserve the original conversation; §§3–11 describe the current design;
 §12 records the history through 0.6, §14 the 0.7 decisions, and §15 the 0.8 design.
+
+## Current delivery policy
+
+CI evaluates executable product behaviour and architecture using the policy
+at the target revision. Ownership rules and an independent required status
+protect executable rules, fixtures, invariant tests, applicable fork policy
+and CI configuration.
+
+The earlier backlog and document checks blocked delivery on stale claims and
+administrative records while user scenarios could still fail. Version
+0.147.0 removes that wiring. Setup preserves tracker data and other checks,
+reports ambiguous commands, and proves idempotence. Review stops the second
+workaround for the same symptom.
+
+The numbered sections below preserve the history before this decision.
 
 ## 1. The owner's idea, as stated
 

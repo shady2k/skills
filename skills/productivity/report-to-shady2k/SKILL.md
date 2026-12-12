@@ -24,7 +24,7 @@ interview. Find out yourself:
   version, and the `Setup version` line beside the skill); the agent and its
   version;
 - what the skill did, and what the user expected instead;
-- the settings that shaped it, from the project's gate config where there is
+- the settings that shaped it, from the project's project config where there is
   one: strength, development mode, workers, review, whether setup is verified.
   Name the kind of tracker ("an issue store kept in the repository"), not the
   product. Add the user's role as the conversation established it, or the
@@ -91,11 +91,11 @@ out, even if it looks harmless.
 From this skill's folder run:
 
 ```sh
-node scan.mjs --draft <file> [--config <project gate config>]
+node scan.mjs --draft <file> [--config <project project config>]
 ```
 
 It looks for the names this checkout and machine reveal (directory, remote,
-git user, host), the project's own words from its gate config, emails, home
+git user, host), the project's own words from its project config, emails, home
 paths, foreign URLs, addresses, commit hashes and common secrets. Replace every
 hit and run it again until it prints `clean`. A hit that is a generic word
 identifying nothing may be kept with `--allow <word>`; say so to the user.

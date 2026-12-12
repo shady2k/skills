@@ -289,3 +289,32 @@ neither green nor red, and nothing counts it as passed. Its cause is read from
 the run itself (its annotations) and from the account's limits before
 anything outside is blamed, and it is not started again until that cause is
 gone.
+
+**Executable barriers and their trusted policy.** Put deterministic product
+and architecture checks in the project's existing CI. Choose tools suited to
+the project. Each rule has a passing fixture and a counterexample that fails
+with the violation and the remedy. Successful checks are quiet. Freeze
+behavioural tests that express the owner's red lines under `invariants/`.
+A thin fork also checks the candidate against the pinned upstream revision
+using the trusted `fork-allowlist`. The upstream diff serves a different
+purpose from the PR's diff against its target branch.
+
+Require an independent status whose producer and job definition are pinned
+by the host. Load rules, fixtures, tests and allowlists at the exact target
+branch SHA. Run them against the separate candidate SHA in isolation, with
+no secrets or write credentials. Report the result for that pair and
+recheck when either SHA changes. Protect the executable policy and CI paths
+with the host's [code-owner rules](codeowners.md). A short `INVARIANTS.md` may
+explain the red lines for readers. It has no role in the verdict.
+
+Use the same rules early through the environment's existing pre-edit or
+local check mechanism where supported. Required CI still runs independently.
+Prove a valid candidate, a violation, and attempts to weaken the rule, test
+and CI definition in the candidate. Exercise base movement and the fork
+case where applicable. If the host cannot bind the status to a trusted
+producer and definition, report that protection as unavailable.
+
+A change to the barriers needs explicit owner approval for the affected
+paths and SHAs. Run the old checks and record the narrowly authorized
+exception if needed, then prove the proposed rules on both fixtures before
+they become trusted. A normal PR cannot supply its own exception.
