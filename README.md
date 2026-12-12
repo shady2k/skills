@@ -258,7 +258,7 @@ In Claude Code the plugin prefixes them: `/shady2k-skills:ask-shady2k`.
 | skill | what it does | when to use it |
 | --- | --- | --- |
 | [ask-shady2k](skills/backlog/ask-shady2k/SKILL.md) | Reads project records and reports progress, risks and next steps. | At the start of a session, after a break, in an unfamiliar project, whenever you are unsure what comes next, before a standup. |
-| [setup-shady2k-skills](skills/backlog/setup-shady2k-skills/SKILL.md) | Connects the tracker and executable checks. Upgrade removes recognized legacy wiring and reports ambiguous wiring. | Once per project, and again when a skill says the installation is out of date. |
+| [setup-shady2k-skills](skills/backlog/setup-shady2k-skills/SKILL.md) | Connects the tracker and executable checks. Upgrade removes recognized legacy wiring and refreshes the old tracker connection before reconnecting. Ambiguous wiring is reported. | Once per project, and again when a skill says the installation is out of date. |
 | [to-milestone](skills/backlog/to-milestone/SKILL.md) | Agrees outcomes, exclusions and changes to scope. | When the current version is done, or a project has no agreed next step. |
 | [refine-practices](skills/engineering/refine-practices/SKILL.md) | Reads how the work has gone since the last retrospective and judges the active practices first: the classes of error that came back, each put to you with a recommended practice to add or retire, and the practices that caught nothing in the period with what each costs, to retire or loosen — the ones guarding an expensive failure, such as publication, permissions or data loss, kept whatever the period held. Put to you as your project's setting for open questions says. | At the end of a milestone, when about five features have closed without one, or whenever you want to look back. |
 | [take-task](skills/engineering/take-task/SKILL.md) | Runs agreed work through implementation, product checks, review and acceptance. | When a feature is planned and you want it built while you are away, or when you ask the agent to build by handing the work to other agents. |
@@ -854,6 +854,9 @@ through accepted work. Independent changes do not acquire blanket dependencies.
 Use the [living document guide and templates](skills/backlog/setup-shady2k-skills/documents.md).
 
 ## Changelog
+
+- **0.147.2** refreshes an identified old tracker connection before reusing
+  it, so reconnecting after migration does not reinstall the retired hooks.
 
 - **0.147.1** checks the actual merge candidate against the latest target
   policy, stops on the first proposed change to an agreed boundary, and has an

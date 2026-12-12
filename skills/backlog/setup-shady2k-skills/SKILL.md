@@ -460,8 +460,16 @@ planning and reporting independently of the delivery checks.
 from the plugin. Review the proposed changes and warnings. Rerun with
 `--apply` and review the diff. Resolve or report named ambiguous wiring
 using the integration and history. Check configured hook locations, connect
-scripts and CI dependencies. In GitHub or Gitea, list the required status
-checks on every protected branch affected by the migration. Record the exact
+scripts and CI dependencies. Where connect uses an older distributed
+`tracker-sync.mjs` that installs hooks, update that verified copy in place
+before using it. Refresh its recorded version and keep its store, recipe
+settings and ref. Inspect any custom
+connect command for calls that reinstall retired wiring. Report and preserve
+ambiguous commands, and keep any command that would recreate the retired
+hooks out of the migration run. Prove the resulting connect command on a
+scratch clone.
+
+In GitHub or Gitea, list the required status checks on every protected branch affected by the migration. Record the exact
 names supplied by the checks being retired. With the project's authorization,
 remove those names from the required list as part of the migration and read
 the policy back from the forge. Verify that a test PR is no longer waiting
@@ -476,8 +484,9 @@ the trusted policy source and the commands in the integration.
 
 **Connecting a clone** uses the integration's established connect command
 for the project's local product checks, where applicable. Run any tracker
-connect or sync independently. A rerun preserves the existing files and
-settings when the verified wiring already matches.
+connect or sync independently. On rerun, inspect an existing working
+connection and leave it in place. Verify idempotence across migration and
+connection checks.
 
 **New projects:** conversation may come before setup with no files or issues,
 by the protocol's [**Starting from nothing**](references/starting.md). In a
