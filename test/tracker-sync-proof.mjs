@@ -4073,10 +4073,151 @@ async function brTwoMachines() {
   if (!KEEP) { try { rmSync(ctx.scratch, { recursive: true, force: true }); } catch { /* scratch cleanup */ } }
 }
 
+// ----------------------------------------------------------------- shards
+// One run of every proof is about twenty minutes, and almost all of it is
+// waiting: a hook's three bounded waits, a watcher's idle window, a git that
+// answers slowly. So the set is proved side by side instead of in one line:
+// each shard carries a group of cases that proves its part alone, and the job
+// the branch protects waits for them all. The total work is the same; only the
+// waiting overlaps. `npm test` runs every group in turn, exactly as before.
+//
+// The groups are disjoint and cover every case: a case written into no group,
+// or into two, fails the run by name instead of proving nothing. A break is not
+// a member - it travels with its cases, because a break is only caught by the
+// comparison with its case's clean run, so both must happen in one process.
+//
+// Balanced by the measured milliseconds of each case and break (`node
+// test/tracker-sync-proof.mjs` over the whole set, 2026-12-13: 19 min 39 s in
+// total), so each shard is about five minutes.
+const SHARDS = {
+  1: [
+    '22-watcher-publish-and-sync-overlap',
+    '28-a-watch-never-meets-its-own-lock',
+    '33-idle-watcher-exports-nothing',
+    '3-unreachable-remote',
+    '27-the-migration-runs-in-bounded-memory',
+    '51-a-merge-costs-what-it-changes',
+    '1-publish-latency',
+    '19-br-relink-after-a-pre-move-branch',
+    '57-an-absent-state-file-is-still-absent',
+    '23-an-unclassified-refusal-stops',
+    '15-remote-that-answers-without-a-head',
+    '5b-claim-vs-transition',
+    '54-a-recording-held-on-one-side-only-arrives',
+    '48-a-failure-that-is-neither',
+    '47-a-moved-ref-still-merges',
+    'F10-status-fields',
+  ],
+  2: [
+    '38-a-hook-record-that-times-out-is-named',
+    '34-idle-change-is-published',
+    '37-a-flush-that-moves-the-database-keeps-exporting',
+    'F10-exit-statuses',
+    '25-recordings-are-references',
+    '36-recipe-without-a-signal-exports-each-tick',
+    '24-candidates-are-small-and-swept',
+    '41-a-store-that-could-not-be-fetched',
+    '52-two-references-to-one-state-do-not-refuse',
+    '26-an-old-installation-is-converted',
+    '35-write-during-an-export-is-published',
+    '14-machine-store-per-machine',
+    '53-two-different-states-still-refuse',
+    '60c-two-commits-with-no-state-file-do-not-refuse',
+    '46-an-outage-is-not-a-refusal',
+    '43-a-remote-that-answers-without-the-ref',
+  ],
+  3: [
+    '12-br-recipe',
+    'misuse',
+    '4-refused-push',
+    '30-br-work-follows-the-change',
+    '56-a-killed-read-is-not-an-absent-file',
+    'F7-stalled-remote',
+    '58-a-stop-in-a-merge-ends-as-a-stop',
+    '18-br-settings-survive-the-move',
+    'F7-sustained-writes',
+    '11-record-id-stability',
+    '21-refused-flush-keeps-the-write',
+    '60a-two-commits-the-store-does-not-hold-stop-the-merge',
+    'F6-hostile-hooks',
+    '20-br-settings-deletion-merges',
+    '6b-recording-divergence',
+    '60b-one-commit-the-store-does-not-hold-still-stops',
+    '7b-reconnect-after-offline',
+    'F12-supervisor-contract',
+  ],
+  4: [
+
+    '13-br-two-machines',
+    '39-a-timeout-marker-never-outruns-the-database',
+    '29-a-recording-of-an-older-release-matches-its-commit',
+    '6-recording',
+    '17-explicit-recording-and-retry',
+    '42-a-fetch-a-moment-bound-would-cut',
+    '44-a-refused-clone-connects-and-says-so',
+    '50-a-read-only-clone-watches',
+    '2-sync-freshness',
+    '16-connect-keeps-project-hooks',
+    '5-claim-race',
+    '59-a-clone-whose-rights-return-publishes-what-it-kept',
+    '7-reach',
+    '45-the-same-answers-without-reads-are-unreachable',
+    '55-a-whole-copy-recording-keeps-its-behaviour',
+    '49-offline-needs-the-ref',
+    'F10-recipes',
+    '8-no-code-ci',
+  ],
+};
+// The legs that are not entry of CASES: the br recipe's two-machine scenarios,
+// which need br on PATH, and the misuse of the one value reader (argv.mjs).
+const BR_LEG = '12-br-recipe';
+const BR_TWO_MACHINES = '13-br-two-machines';
+const MISUSE = 'misuse';
+const SHARD_COUNT = Object.keys(SHARDS).length;
+// No --shard means no split: one process runs every group, so a local run of
+// this file still proves everything. CI passes a shard index.
+const SHARD = (() => {
+  const i = process.argv.indexOf('--shard');
+  const raw = i >= 0 ? process.argv[i + 1] : (process.env.PROOF_SHARD || '');
+  if (!raw) return null;
+  const m = /^(\d+)\/(\d+)$/.exec(String(raw));
+  const index = m ? Number(m[1]) : NaN;
+  const count = m ? Number(m[2]) : NaN;
+  if (!m || count !== SHARD_COUNT || index < 1 || index > count) {
+    console.error('tracker-sync-proof: --shard takes <index>/' + SHARD_COUNT + ', got "' + String(raw) + '"');
+    process.exit(2);
+  }
+  return { index, count };
+})();
+function shardOf(id) {
+  for (const [n, ids] of Object.entries(SHARDS)) if (ids.includes(id)) return Number(n);
+  return null;
+}
+function inShard(id) {
+  return !SHARD || shardOf(id) === SHARD.index;
+}
+(function checkShards() {
+  const fail = (why) => { console.error('tracker-sync-proof: ' + why); process.exit(2); };
+  const known = new Set([...Object.keys(CASES), BR_LEG, BR_TWO_MACHINES, MISUSE]);
+  const seen = new Map();
+  for (const [n, ids] of Object.entries(SHARDS)) for (const id of ids) {
+    if (!known.has(id)) fail('shard ' + n + ' names "' + id + '", which is no case of this file');
+    if (seen.has(id)) fail('"' + id + '" is in shards ' + seen.get(id) + ' and ' + n + '; a case proves once');
+    seen.set(id, Number(n));
+  }
+  for (const id of known) if (!seen.has(id)) fail('"' + id + '" is in no shard, so no group proves it');
+  for (const b of BREAKS) {
+    const shards = new Set(b.cases.map((c) => seen.get(c)));
+    if (shards.size !== 1) fail('break "' + b.name + '" runs its cases in shards ' + [...shards].join(' and ')
+      + '; a break must sit with the cases it is compared against');
+  }
+})();
+
 // ------------------------------------------------------------------- main
 const BR_ON_PATH = brOnPath();
 const CASE_ORDER = Object.keys(CASES);
 function selected(id) {
+  if (!inShard(id)) return false;
   if (!ONLY) return true;
   return ONLY.includes(id) || ONLY.includes('all');
 }
@@ -4097,20 +4238,21 @@ async function main() {
     for (const b of BREAKS) {
       if (ONLY && !ONLY.includes('mutations') && !ONLY.includes('mutation-' + b.name)
         && !b.cases.some((c) => ONLY.includes(c))) continue;
+      if (!inShard(b.cases[0])) continue;
       ranCases++;
       await runBroken(b);
     }
   }
   // the br leg runs whenever br is on PATH; a named SKIP only when it is not
-  if (BR_ON_PATH || process.argv.includes('--with-br') || (ONLY && ONLY.includes('12-br-recipe'))) { ranCases++; await brLeg(); }
+  if ((BR_ON_PATH || process.argv.includes('--with-br') || (ONLY && ONLY.includes(BR_LEG))) && inShard(BR_LEG)) { ranCases++; await brLeg(); }
   // the two-machine br scenario: its own case id, run by default with br present
-  if (BR_ON_PATH || process.argv.includes('--with-br') || (ONLY && ONLY.includes('13-br-two-machines'))) { ranCases++; await brTwoMachines(); }
+  if ((BR_ON_PATH || process.argv.includes('--with-br') || (ONLY && ONLY.includes(BR_TWO_MACHINES))) && inShard(BR_TWO_MACHINES)) { ranCases++; await brTwoMachines(); }
   // The mechanism and the recipe read every option that takes a value the one
   // way the set reads one (argv.mjs): a word the caller wrote and left empty is
   // misuse that names the option, never an option missing from the command. An
   // emptied --at once was today's state instead of a named revision, and an
   // emptied --expect once dropped the state a transition had to hold.
-  if (!ONLY || ONLY.includes('misuse') || ONLY.includes('mutation-misuse')) {
+  if ((!ONLY || ONLY.includes('misuse') || ONLY.includes('mutation-misuse')) && inShard(MISUSE)) {
     const cli = (file, args) => spawnSync(process.execPath, [file, ...args], { encoding: 'utf8', timeout: 30000 });
     const named = (r, option) => r.status === 2 && r.stderr.includes(`"${option}"`);
     record('misuse-tracker-sync-empty-value',
