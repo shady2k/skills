@@ -3,6 +3,15 @@
 # or runs another repository: the registry is validated against the set's own
 # pinned copies of the product-repository contract's published schema and
 # registry cases.
+#
+# `npm test` is one definition in package.json -- test:static, test:tracker and
+# test:proofs -- and these jobs run those same three names, side by side. The
+# whole set takes about twenty minutes in one line, and the proofs are almost
+# all waiting (a hook's bounded waits, a watcher's idle window), so the proofs
+# job splits them into the groups tracker-sync-proof.mjs already carries and
+# runs them on their own runners: the same work, the waiting overlapped.
+# `test` is the one job to require: it runs nothing and waits for all of them,
+# and test/ci.test.mjs fails if a segment of `npm test` stops appearing here.
 name: test
 
 on:
@@ -15,11 +24,45 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
-  test:
+  static:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: npm test
+      - run: npm ci
+      - run: npm run test:static
+
+  tracker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run test:tracker
+
+  proofs:
+    runs-on: ubuntu-latest
+    strategy:
+      # Every group proves its own part; one red group must not cancel the
+      # others, whose result is what says whether the rest of the set is sound.
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run test:proofs -- --shard ${{ matrix.shard }}/4
+
+  test:
+    needs: [static, tracker, proofs]
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: node -e 'const r = JSON.parse(process.env.RESULTS); if (!r.length || r.some(x => x !== "success")) process.exit(1)'
