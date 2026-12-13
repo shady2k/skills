@@ -4178,8 +4178,8 @@ const SHARD_COUNT = Object.keys(SHARDS).length;
 // this file still proves everything. CI passes a shard index.
 const SHARD = (() => {
   const i = process.argv.indexOf('--shard');
-  const raw = i >= 0 ? process.argv[i + 1] : (process.env.PROOF_SHARD || '');
-  if (!raw) return null;
+  if (i < 0) return null;
+  const raw = process.argv[i + 1];
   const m = /^(\d+)\/(\d+)$/.exec(String(raw));
   const index = m ? Number(m[1]) : NaN;
   const count = m ? Number(m[2]) : NaN;
